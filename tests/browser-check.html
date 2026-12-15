@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEPET · Browser checks</title><link rel="icon" href="data:,">
+<style>body{font:16px/1.5 system-ui;margin:4%;background:#06151f;color:#b5ede4}li{margin:.4em}iframe{position:fixed;top:0;left:0;opacity:0;pointer-events:none;border:0}h1{font-size:24px}p{color:#d1e0ec}</style></head>
+<body><h1>DEPET · Browser checks</h1><p>Isolated synthetic archives. No existing save is opened. Keep this page in front during the test.</p>
+<button id="start">Run checks</button><ol></ol><h2 id="status">Ready</h2>
+<script>
+const build=/* DOCUMENT */;
+const log=document.querySelector('ol');
+const statusNode=document.querySelector('h2');
+const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
+function record(msg){
+  const item=document.createElement('li');item.textContent=msg;log.append(item);
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const widths=[360,720,1440];
+const failures=[];
+window.addEventListener('error',e=>failures.push(e.message));
+window.addEventListener('unhandledrejection',e=>failures.push(String(e.reason)));
+async function fixture(mode,width){
+  const store=new Map(),frame=document.createElement('iframe');
+  if(mode==='corrupt')store.set('depet.rhythm.1','broken');
+  frame.width=width;frame.height=width===360?740:900;
+  const env={getItem:key=>store.get(key)??null,setItem:(key,value)=>{
+    if(mode==='quota')throw Error('Synthetic quota');
+    store.set(key,value);
+  }};
+  const setup=()=>{
+    window.addEventListener('error',e=>parent.testFixture.failures.push(e.message));
+    window.addEventListener('unhandledrejection',e=>parent.testFixture.failures.push(String(e.reason)));
+    window.addEventListener('securitypolicyviolation',e=>parent.testFixture.failures.push(e.violatedDirective));
+    Object.defineProperty(window,'localStorage',{get(){
+      if(parent.testFixture.mode==='blocked')throw Error('Synthetic denied storage');
+      return parent.testFixture.env;
+    }});
+  };
+  window.testFixture={mode,env,failures};
+  const loaded=new Promise(resolve=>frame.onload=resolve);
+  frame.srcdoc=build.replace('<head>','<head><script>('+setup.toString()+')()<\/script>');
+  document.body.append(frame);await loaded;
+  const doc=frame.contentDocument,el=id=>doc.getElementById(id),win=frame.contentWindow;
+  try{
+    await wait(130);
+    assert(doc.documentElement.scrollWidth<=width,'Horizontal overflow');
+    assert(!el('habitat').getContext('2d').isContextLost?.(),'Canvas lost');
+    const pixels=el('habitat').getContext('2d').getImageData(0,0,el('habitat').width,el('habitat').height).data;
+    assert(pixels.some((v,i)=>i%4===1&&v>200),'No illuminated pixels');
+    if(mode==='ok'){
+      const snapshot=()=>JSON.parse(store.get('depet.rhythm.1'));
+      const start=snapshot().tick;await wait(820);
+      el('pause').click();const saved=snapshot();
+      assert(saved.tick>start,'Autonomous tick failed');
+      const now=el('clock').textContent;
+      el('habitat').focus();
+      el('habitat').dispatchEvent(new win.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+      assert(snapshot().agents[0].memory.at(-1)?.type==='touch','Touch was not saved');
+      el('society').click();await wait(140);
+      assert(el('society').getAttribute('aria-pressed')==='true','Society failed');
+      el('next').click();assert(el('name').textContent==='Spore','Bad selection');
+      el('closeup').click();el('journal').click();
+      assert(el('book').open&&el('life').textContent==='Spore','Memory view failed');
+      assert(el('book').scrollWidth<=el('book').clientWidth+1,'Memory overflow');
+      el('close').click();await wait(590);
+      assert(el('clock').textContent===now,'Paused time advanced');
+      el('pause').click();await wait(820);assert(snapshot().tick>saved.tick,'Resume failed');
+    }else{
+      assert(el('warning').textContent.length&&el('import').disabled,'Missing fail-closed warning');
+      assert(mode==='corrupt'?store.get('depet.rhythm.1')==='broken':!store.size,'Storage was overwritten');
+    }
+    const net=win.performance.getEntriesByType('resource').filter(r=>/^https?:/.test(r.name));
+    assert(net.length===0,'Unexpected network resource');
+    assert(!failures.length,failures.join(' / '));
+    record('PASS · '+width+' px · '+mode+' · no HTTP subresources or runtime errors');
+  }finally{frame.remove();}
+}
+document.getElementById('start').onclick=async function(){
+  this.disabled=true;statusNode.textContent='Running';
+  try{
+    for(const width of widths)await fixture('ok',width);
+    for(const mode of ['blocked','corrupt','quota'])await fixture(mode,360);
+    statusNode.textContent='PASS · 6 of 6';
+  }catch(e){record('FAIL · '+e.message);statusNode.textContent='FAILED';}
+};
+</script></body></html>

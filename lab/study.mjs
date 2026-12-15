@@ -28,9 +28,9 @@ $('reveal').onclick=()=>{
   $('key').textContent='A · '+full[swap]+'　 B · '+full[1-swap];
   $('details').scrollIntoView({block:'start'});
 };
-const {before,after,reductionPct,rows}=results;
+const {before,after,reductionPct,rows,distribution}=results;
 $('summary').textContent='原版每 0.6 秒重新选动作。新版通常保持同一动作 3 至 6 步，疲劳或同伴离开可打断动作。平均切换次数由 '+before.perMinute.toFixed(2)+' 降至 '+after.perMinute.toFixed(2)+'，下降 '+reductionPct+'%。';
-$('trade').textContent='总相遇次数由 '+before.encounters+' 增至 '+after.encounters+'，至少相遇两次的配对数从 '+before.repeated+' 降到 '+after.repeated+'。这意味着相遇更集中。三个种群的配对数分开计数后相加。';
+$('trade').textContent='总相遇次数由 '+before.encounters+' 增至 '+after.encounters+'，至少相遇两次的配对数从 '+before.repeated+' 降到 '+after.repeated+'。三个种群的配对数分开计数后相加。事后复核发现，各组见面最多的前三对合计占比从 '+(distribution.before.share*100).toFixed(2)+'% 降至 '+(distribution.after.share*100).toFixed(2)+'%。仅凭配对减少，无法断定社交更集中。';
 $('night').textContent='新版白天休息占比 '+after.dayRestPct+'%，夜间为 '+after.nightRestPct+'%。这是程序设定的短周期节律。';
 for(const row of rows){
   const tr=document.createElement('tr');
