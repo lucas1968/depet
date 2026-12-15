@@ -1,0 +1,8 @@
+from playwright.sync_api import sync_playwright
+import subprocess,time,json
+server=subprocess.Popen(['python3','-m','http.server','8766','--bind','127.0.0.1'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+try:
+ with sync_playwright() as p:
+  b=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'],timeout=8000)
+  page=b.new_page(viewport={'width':1440,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)));page.goto('http://127.0.0.1:8766/',wait_until='domcontentloaded',timeout=5000);page.wait_for_function("document.querySelector('#clock').textContent !== 'TICK 00000'",timeout=5000);page.click('#pause',timeout=3000);before=page.evaluate("JSON.parse(localStorage.getItem('depet.genesis.v1'))");page.click('#gentle',timeout=3000);after=page.evaluate("JSON.parse(localStorage.getItem('depet.genesis.v1'))");assert after['agents'][0]['memory'][-1]['type']=='touch';assert after['agents'][0]['mood']>before['agents'][0]['mood'];page.screenshot(path='/mnt/data/depet-preview.png',timeout=4000);page.reload(wait_until='domcontentloaded',timeout=5000);page.click('#pause',timeout=3000);restored=page.evaluate("JSON.parse(localStorage.getItem('depet.genesis.v1'))");assert restored['agents'][0]['visualSeed']==after['agents'][0]['visualSeed'];assert any(m['type']=='touch' for m in restored['agents'][0]['memory']);assert not errors,errors;print(json.dumps({'browser':'Chromium','autonomous_tick':before['tick'],'touch_memory':True,'reload_retains_identity_and_touch':True,'page_errors':errors,'status':'PASS'}));b.close()
+finally:server.terminate()

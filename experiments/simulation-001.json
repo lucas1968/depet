@@ -1,0 +1,101 @@
+{
+  "seed": 42,
+  "steps": 240,
+  "agents": 12,
+  "actions": {
+    "retreat": 318,
+    "wander": 313,
+    "socialize": 1284,
+    "rest": 486,
+    "explore": 350,
+    "observe": 129
+  },
+  "uniqueRelationships": 27,
+  "encounters": 139,
+  "agentsSummary": [
+    {
+      "id": "life-1",
+      "species": "medusa",
+      "energy": 0.68,
+      "mood": 0.601,
+      "memory": 25
+    },
+    {
+      "id": "life-2",
+      "species": "spore",
+      "energy": 0.645,
+      "mood": 0.636,
+      "memory": 21
+    },
+    {
+      "id": "life-3",
+      "species": "ray",
+      "energy": 0.386,
+      "mood": 0.785,
+      "memory": 32
+    },
+    {
+      "id": "life-4",
+      "species": "orb",
+      "energy": 0.431,
+      "mood": 0.656,
+      "memory": 24
+    },
+    {
+      "id": "life-5",
+      "species": "moth",
+      "energy": 0.505,
+      "mood": 0.738,
+      "memory": 29
+    },
+    {
+      "id": "life-6",
+      "species": "coral",
+      "energy": 0.547,
+      "mood": 0.68,
+      "memory": 21
+    },
+    {
+      "id": "life-7",
+      "species": "wisp",
+      "energy": 0.488,
+      "mood": 0.599,
+      "memory": 25
+    },
+    {
+      "id": "life-8",
+      "species": "urchin",
+      "energy": 0.787,
+      "mood": 0.515,
+      "memory": 13
+    },
+    {
+      "id": "life-9",
+      "species": "larva",
+      "energy": 0.754,
+      "mood": 0.573,
+      "memory": 5
+    },
+    {
+      "id": "life-10",
+      "species": "diatom",
+      "energy": 0.624,
+      "mood": 0.678,
+      "memory": 29
+    },
+    {
+      "id": "life-11",
+      "species": "anemone",
+      "energy": 0.63,
+      "mood": 0.568,
+      "memory": 22
+    },
+    {
+      "id": "life-12",
+      "species": "comet",
+      "energy": 0.435,
+      "mood": 0.776,
+      "memory": 32
+    }
+  ]
+}
