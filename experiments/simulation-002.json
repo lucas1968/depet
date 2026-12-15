@@ -1,0 +1,216 @@
+{
+  "experiment": "002",
+  "control": "be7ea3dc2668be275ced3a4797f3933d1007c4454d8bc0ef0ca1f971e2079fe0",
+  "candidate": "afee2573774dd09f7084a82e0b3367ddef74e72fab7d8780a74b0d415301ab6c",
+  "size": 12,
+  "steps": 1200,
+  "msPerTick": 600,
+  "resumeAt": 601,
+  "rows": [
+    {
+      "seed": 42,
+      "before": {
+        "switches": 8514,
+        "perMinute": 59.125,
+        "idleMeanTicks": 1.2194220430107527,
+        "activePct": 74.8,
+        "counts": {
+          "retreat": 965,
+          "wander": 1774,
+          "socialize": 6150,
+          "rest": 2557,
+          "explore": 1882,
+          "observe": 1072
+        },
+        "pairs": 52,
+        "repeated": 44,
+        "encounters": 1090,
+        "restDay": 1275,
+        "restNight": 1282,
+        "perPhase": 7200,
+        "maxMemory": 64,
+        "bounded": true,
+        "reciprocal": true,
+        "replay": true,
+        "resume": true,
+        "sha256": "e5b63c039dc656f06754747df393c7bed5ff91fc73d26fda0a1ca1e54ba97281"
+      },
+      "after": {
+        "switches": 1514,
+        "perMinute": 10.51388888888889,
+        "idleMeanTicks": 5.9950248756218905,
+        "activePct": 74.9,
+        "counts": {
+          "retreat": 387,
+          "observe": 526,
+          "socialize": 8849,
+          "rest": 3089,
+          "wander": 665,
+          "explore": 884
+        },
+        "pairs": 48,
+        "repeated": 40,
+        "encounters": 1105,
+        "restDay": 1080,
+        "restNight": 2009,
+        "perPhase": 7200,
+        "maxMemory": 64,
+        "bounded": true,
+        "reciprocal": true,
+        "replay": true,
+        "resume": true,
+        "sha256": "20766dbe56f49530617465b4070cda8a49088ae97dd8c0db3250f43b5397708d"
+      },
+      "reductionPct": 82.22,
+      "gates": {
+        "matchedInitialState": true,
+        "switches": true,
+        "active": true,
+        "society": true,
+        "invariants": true
+      }
+    },
+    {
+      "seed": 97,
+      "before": {
+        "switches": 8186,
+        "perMinute": 56.84722222222222,
+        "idleMeanTicks": 1.1279803646563815,
+        "activePct": 77.66,
+        "counts": {
+          "rest": 2575,
+          "retreat": 2752,
+          "socialize": 3901,
+          "wander": 2910,
+          "observe": 642,
+          "explore": 1620
+        },
+        "pairs": 22,
+        "repeated": 18,
+        "encounters": 346,
+        "restDay": 1285,
+        "restNight": 1290,
+        "perPhase": 7200,
+        "maxMemory": 64,
+        "bounded": true,
+        "reciprocal": true,
+        "replay": true,
+        "resume": true,
+        "sha256": "bd995fe2c30dd4d67c247b778552295b1b227d8943471e1f521af549bd85641f"
+      },
+      "after": {
+        "switches": 2190,
+        "perMinute": 15.208333333333334,
+        "idleMeanTicks": 5.7663690476190474,
+        "activePct": 73.09,
+        "counts": {
+          "rest": 3174,
+          "retreat": 2118,
+          "wander": 2400,
+          "socialize": 4244,
+          "explore": 1763,
+          "observe": 701
+        },
+        "pairs": 30,
+        "repeated": 22,
+        "encounters": 620,
+        "restDay": 1120,
+        "restNight": 2054,
+        "perPhase": 7200,
+        "maxMemory": 64,
+        "bounded": true,
+        "reciprocal": true,
+        "replay": true,
+        "resume": true,
+        "sha256": "93b46233e14d4a8786e9a13ebdfe3979bb72540c386011a3efa7249e121ab087"
+      },
+      "reductionPct": 73.25,
+      "gates": {
+        "matchedInitialState": true,
+        "switches": true,
+        "active": true,
+        "society": true,
+        "invariants": true
+      }
+    },
+    {
+      "seed": 7331,
+      "before": {
+        "switches": 9109,
+        "perMinute": 63.25694444444444,
+        "idleMeanTicks": 1.5106494872469103,
+        "activePct": 60.1,
+        "counts": {
+          "retreat": 1434,
+          "rest": 2563,
+          "socialize": 3093,
+          "wander": 2321,
+          "observe": 3182,
+          "explore": 1807
+        },
+        "pairs": 31,
+        "repeated": 26,
+        "encounters": 536,
+        "restDay": 1264,
+        "restNight": 1299,
+        "perPhase": 7200,
+        "maxMemory": 64,
+        "bounded": true,
+        "reciprocal": true,
+        "replay": true,
+        "resume": true,
+        "sha256": "0ffb2c8e05ff773490a03a5b498fee8e52a931242a43578a5d81a9c7900cbec0"
+      },
+      "after": {
+        "switches": 1938,
+        "perMinute": 13.458333333333334,
+        "idleMeanTicks": 6.772009029345372,
+        "activePct": 58.33,
+        "counts": {
+          "retreat": 851,
+          "socialize": 4770,
+          "wander": 1575,
+          "rest": 3244,
+          "explore": 1204,
+          "observe": 2756
+        },
+        "pairs": 31,
+        "repeated": 22,
+        "encounters": 525,
+        "restDay": 1121,
+        "restNight": 2123,
+        "perPhase": 7200,
+        "maxMemory": 64,
+        "bounded": true,
+        "reciprocal": true,
+        "replay": true,
+        "resume": true,
+        "sha256": "b9da5da14de3dce39a9f672f3b3b376fb69875b1478d71bedd0682847fdd9c70"
+      },
+      "reductionPct": 78.72,
+      "gates": {
+        "matchedInitialState": true,
+        "switches": true,
+        "active": true,
+        "society": true,
+        "invariants": true
+      }
+    }
+  ],
+  "before": {
+    "perMinute": 59.74305555555556,
+    "dayRestPct": 17.7,
+    "nightRestPct": 17.92,
+    "encounters": 1972,
+    "repeated": 88
+  },
+  "after": {
+    "perMinute": 13.060185185185185,
+    "dayRestPct": 15.38,
+    "nightRestPct": 28.64,
+    "encounters": 2250,
+    "repeated": 84
+  },
+  "reductionPct": 78.14,
+  "simulationPassed": true
+}
