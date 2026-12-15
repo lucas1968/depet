@@ -1,0 +1,77 @@
+{
+  "started": "2026-12-15T22:15:47.110Z",
+  "ref": "17db1c41263b286ac4c45328ccdb821cd67f2bba",
+  "branch": "experiment/002-recognition",
+  "node": "v22.22.3",
+  "folder": ".local/runs/2026-12-15T22-15-47-119Z-Qe92SB",
+  "dirty": false,
+  "steps": [
+    {
+      "file": "tests.tap",
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "file": "simulation.json",
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "file": "distribution.json",
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "file": "build.txt",
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "file": "browser-fixture.txt",
+      "exit": 0,
+      "signal": null
+    },
+    {
+      "file": "review.txt",
+      "exit": 0,
+      "signal": null
+    }
+  ],
+  "status": "TECHNICAL_PASS_REVIEW_REQUIRED",
+  "browser": "Run /check on this build",
+  "human": "Unrated",
+  "inputs": {
+    "CONSTITUTION.md": "63f278710ddddb5deca69937591dbf6377b91e67490bbf744f3b066d44151efa",
+    "docs/EXPERIMENT-002.md": "9e654811e2ead5d2f2e8e571d985893e9cd39c2541691d63206ef3d6f059922b",
+    "docs/ROADMAP.md": "64afbcce875490ba405bbb81b354481bcd42614b96c477b484211d8952ab7845",
+    "tests/continuity.test.mjs": "bfc97c17b5397590114c0fe01c8575bd57c9a6aeb774c370a654c922ac9b18cf",
+    "tests/display.test.mjs": "e1163a3354a9778f559a3e620bfa8ae3fc7286a389e63e5c224c0b3c256f988d",
+    "tests/engine.test.mjs": "7f3d0e55ea9cbd374b6dd0c8abaa4061beaa9b55cce474bf4481f1387a0cdd05",
+    "tests/storage.test.mjs": "853a094994643a737d886ec08c248567017ededacfc5c5adabbf109f3f79150a",
+    "tools/evaluate.mjs": "a53ca07a7e5f52f3ec29d1bb1ea18001bd28267c9a3f5f43a09b6fa6ec0fac84",
+    "experiments/simulation-002.json": "64ffd0e3fec7bb78813c01986d06edcf4e47b9ade7343395fa82837a0e1baaba",
+    "src/engine.mjs": "afee2573774dd09f7084a82e0b3367ddef74e72fab7d8780a74b0d415301ab6c"
+  },
+  "matches002": true,
+  "vs002": {
+    "switchesPerMinute": 0,
+    "repeatPairs": 0,
+    "encounters": 0
+  },
+  "apps": [
+    {
+      "name": "DEPET_v0.1.html",
+      "sha256": "f3047da9b0b635f9a50df692ee06660efe8b7869a7f4622a2be924bfd468718f"
+    },
+    {
+      "name": "browser-check.html",
+      "sha256": "bbb39897646d4b2fb0edbdc86e9444e9855dad0434cfe23aca6d031d4c3478f9"
+    },
+    {
+      "name": "DEPET_Lab_002.html",
+      "sha256": "4f925f3803df85780e131b251e082d8699fb4a54409d0d41937b99138608e0a0"
+    }
+  ],
+  "next": "Review masked motion and isolate familiarity bias in 003.",
+  "elapsedMs": 1890
+}

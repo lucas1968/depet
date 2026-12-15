@@ -1,0 +1,151 @@
+TAP version 13
+# Subtest: real v1 history migrates without reseeding or discarding experiences
+ok 1 - real v1 history migrates without reseeding or discarding experiences
+  ---
+  duration_ms: 27.868333
+  type: 'test'
+  ...
+# Subtest: absence fades a bond without rewriting history
+ok 2 - absence fades a bond without rewriting history
+  ---
+  duration_ms: 1.205667
+  type: 'test'
+  ...
+# Subtest: only changing prior affinity can change approach versus retreat
+ok 3 - only changing prior affinity can change approach versus retreat
+  ---
+  duration_ms: 0.171417
+  type: 'test'
+  ...
+# Subtest: touch trust outlives episodes and stays local
+ok 4 - touch trust outlives episodes and stays local
+  ---
+  duration_ms: 0.845583
+  type: 'test'
+  ...
+# Subtest: bad extensions, asymmetric bonds, stale and oversized snapshots are rejected
+ok 5 - bad extensions, asymmetric bonds, stale and oversized snapshots are rejected
+  ---
+  duration_ms: 0.774125
+  type: 'test'
+  ...
+# Subtest: phase boundaries and replay of touch inputs across a save
+ok 6 - phase boundaries and replay of touch inputs across a save
+  ---
+  duration_ms: 12.819333
+  type: 'test'
+  ...
+# measured sprite extent in cells 38
+# closest center spacing in radii [ 2.1395162115038686, 2.118787076310099, 2.159683361814917 ]
+# Subtest: silhouette extremes stay inside the stage at full drift and maximum touch size
+ok 7 - silhouette extremes stay inside the stage at full drift and maximum touch size
+  ---
+  duration_ms: 432.442125
+  type: 'test'
+  ...
+# Subtest: twelve targets remain separated over all paired runs at the three review sizes
+ok 8 - twelve targets remain separated over all paired runs at the three review sizes
+  ---
+  duration_ms: 239.540958
+  type: 'test'
+  ...
+# Subtest: rest, gentle touch and poke yield distinct visible reactions
+ok 9 - rest, gentle touch and poke yield distinct visible reactions
+  ---
+  duration_ms: 10.146875
+  type: 'test'
+  ...
+# Subtest: single file recompiles byte-identically, has no external assets and forbids connections
+ok 10 - single file recompiles byte-identically, has no external assets and forbids connections
+  ---
+  duration_ms: 2.922
+  type: 'test'
+  ...
+# controlled social actions: high=382/480 low=0/480
+# Subtest: deterministic seed and inputs
+ok 11 - deterministic seed and inputs
+  ---
+  duration_ms: 6.129916
+  type: 'test'
+  ...
+# Subtest: autonomous lone life uses at least three actions
+ok 12 - autonomous lone life uses at least three actions
+  ---
+  duration_ms: 0.300917
+  type: 'test'
+  ...
+# Subtest: personality changes controlled social action frequency
+ok 13 - personality changes controlled social action frequency
+  ---
+  duration_ms: 2.221375
+  type: 'test'
+  ...
+# Subtest: touch changes affect, records memory, and debounces
+ok 14 - touch changes affect, records memory, and debounces
+  ---
+  duration_ms: 0.103833
+  type: 'test'
+  ...
+# Subtest: proximity gates reciprocal encounters
+ok 15 - proximity gates reciprocal encounters
+  ---
+  duration_ms: 0.138666
+  type: 'test'
+  ...
+# Subtest: snapshot continuation matches uninterrupted execution
+ok 16 - snapshot continuation matches uninterrupted execution
+  ---
+  duration_ms: 4.305541
+  type: 'test'
+  ...
+# Subtest: bounded state and memory in 10,000 ticks
+ok 17 - bounded state and memory in 10,000 ticks
+  ---
+  duration_ms: 88.121125
+  type: 'test'
+  ...
+# Subtest: reject malformed saves
+ok 18 - reject malformed saves
+  ---
+  duration_ms: 0.272458
+  type: 'test'
+  ...
+# Subtest: 12 species silhouette masks and seeded textures vary
+ok 19 - 12 species silhouette masks and seeded textures vary
+  ---
+  duration_ms: 9.685708
+  type: 'test'
+  ...
+# Subtest: corrupt or inaccessible storage never clobbers a save
+ok 20 - corrupt or inaccessible storage never clobbers a save
+  ---
+  duration_ms: 1.328208
+  type: 'test'
+  ...
+# Subtest: legacy upgrade reads the old key once and preserves it
+ok 21 - legacy upgrade reads the old key once and preserves it
+  ---
+  duration_ms: 0.997
+  type: 'test'
+  ...
+# Subtest: restore only replaces valid worlds and retains a pre-import backup
+ok 22 - restore only replaces valid worlds and retains a pre-import backup
+  ---
+  duration_ms: 0.217958
+  type: 'test'
+  ...
+# Subtest: quota and stale sequential writes are surfaced
+ok 23 - quota and stale sequential writes are surfaced
+  ---
+  duration_ms: 0.513792
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 737.90075

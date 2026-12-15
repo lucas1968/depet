@@ -1,0 +1,69 @@
+
+> depet-genesis@0.1.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# controlled social actions: high=399/480 low=0/480
+# Subtest: deterministic seed and inputs
+ok 1 - deterministic seed and inputs
+  ---
+  duration_ms: 8.032083
+  type: 'test'
+  ...
+# Subtest: autonomous lone life uses at least three actions
+ok 2 - autonomous lone life uses at least three actions
+  ---
+  duration_ms: 0.347
+  type: 'test'
+  ...
+# Subtest: personality changes controlled social action frequency
+ok 3 - personality changes controlled social action frequency
+  ---
+  duration_ms: 1.411125
+  type: 'test'
+  ...
+# Subtest: touch changes affect, records memory, and debounces
+ok 4 - touch changes affect, records memory, and debounces
+  ---
+  duration_ms: 0.091708
+  type: 'test'
+  ...
+# Subtest: proximity gates reciprocal encounters
+ok 5 - proximity gates reciprocal encounters
+  ---
+  duration_ms: 0.0905
+  type: 'test'
+  ...
+# Subtest: snapshot continuation matches uninterrupted execution
+ok 6 - snapshot continuation matches uninterrupted execution
+  ---
+  duration_ms: 3.874792
+  type: 'test'
+  ...
+# Subtest: bounded state and memory in 10,000 ticks
+ok 7 - bounded state and memory in 10,000 ticks
+  ---
+  duration_ms: 235.408125
+  type: 'test'
+  ...
+# Subtest: reject malformed saves
+ok 8 - reject malformed saves
+  ---
+  duration_ms: 0.242209
+  type: 'test'
+  ...
+# Subtest: 12 species silhouette masks and seeded textures vary
+ok 9 - 12 species silhouette masks and seeded textures vary
+  ---
+  duration_ms: 2.611041
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 289.530917
