@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'">
+<link rel="icon" href="data:,"><title>DEPET · 行为盲测 002</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06151f;color:#ebfaf6;font:15px/1.7 system-ui,sans-serif}
+main{max-width:1140px;padding:25px 5% 64px;margin:auto}
+header,.row,.controls,.label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{font:12px monospace;letter-spacing:.07em;border-bottom:1px solid #28414d;padding-bottom:19px;color:#99c4c3}
+b{font:800 24px/1 system-ui;letter-spacing:-1px;color:#a0f0dc}
+h1,h2{font-weight:530;letter-spacing:-.035em;line-height:1.25}
+h1{font-size:clamp(26px,4.3vw,44px);margin:30px 0 8px}
+h2{font-size:23px;margin:32px 0 10px}
+p{margin:5px 0 14px;color:#bdd0d9;max-width:52em}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+figure{margin:0;position:relative;border:1px solid #335160;border-radius:18px;overflow:hidden}
+canvas{width:100%;height:clamp(300px,44vh,490px);display:block}
+.label{position:absolute;inset:14px 16px auto;font:15px monospace;color:#eefffc}
+.badge{padding:7px 12px;background:#04172280;border-radius:10px}
+.row{font-size:13px;color:#aad4d3;margin-top:12px;flex-wrap:wrap}
+.controls{justify-content:flex-start;flex-wrap:wrap;margin:16px 0}
+button,select{font:inherit;font-size:14px;border:1px solid #41606d;min-height:43px;cursor:pointer;border-radius:12px;background:#102b3d;color:inherit;padding:0 14px}
+button:hover,select:hover{border-color:#9bf1d6}
+#reveal{margin-left:auto;background:#a0f0dc;color:#071b21;font-weight:600}
+[hidden]{display:none!important}
+progress{width:100%;height:4px;display:block;accent-color:#8be7ce;margin-top:12px}
+section{border-top:1px solid #305161;margin-top:24px}
+table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid #264656;text-align:right;padding:10px 4px}
+th{font-weight:500;color:#abcbd5}
+th:first-child,td:first-child{text-align:left}
+td:last-child,strong{color:#a0f0dc}
+small{font-size:12px;color:#99b5c8;display:block;margin-top:14px}
+@media(max-width:600px){
+ main{padding:18px 14px 50px}.fields{gap:6px}.label{inset:9px 7px auto;font-size:12px;gap:4px}.badge{padding:4px 6px}
+ canvas{height:286px}figure{border-radius:12px}button,select{padding:0 10px;font-size:13px}
+ .controls{gap:7px}#reveal{margin-left:0}table{font-size:12px}body{font-size:14px}
+}
+</style></head>
+<body><main>
+<header><b>DEPET</b><span>BEHAVIOR LAB · 002</span></header>
+<h1>哪一只更像活着？</h1>
+<p>同一只水母，两套行为引擎。先看它们怎么停顿、靠近和游开。你更想陪哪一只多待一会儿？</p>
+<div class="fields">
+  <figure><canvas id="left" aria-label="观察 A"></canvas><div class="label"><span class="badge">A</span><span id="aname"></span></div></figure>
+  <figure><canvas id="right" aria-label="观察 B"></canvas><div class="label"><span class="badge">B</span><span id="bname"></span></div></figure>
+</div>
+<progress id="progress" max="60" value="0"></progress>
+<div class="row"><span id="status"></span><span>相同画面与初始条件 · 无触摸输入</span></div>
+<div class="controls">
+  <select id="seed" aria-label="选择种群"><option value="42">种子 42</option><option value="97">种子 97</option><option value="7331">种子 7331</option></select>
+  <button id="play">暂停</button><button id="again">重新播放</button><button id="reveal">揭晓版本与数据</button>
+</div>
+<p>每轮 36 秒。左右位置在打开页面或切换种群时随机分配，重播保留顺序。页面不记录也不上传你的选择。</p>
+<section id="details" hidden>
+  <h2 id="key"></h2>
+  <p id="summary"></p>
+  <table><thead><tr><th>种子</th><th>原版</th><th>新版</th><th>降幅</th><th>新版活跃率</th></tr></thead><tbody id="numbers"></tbody></table>
+  <small>原版、新版两列均为每只宠物每模拟分钟的动作切换次数。活跃率排除休息和观察。每组 12 只 × 1,200 步，100 步等于 1 模拟分钟。上方仅播放前 60 步。</small>
+  <h2>证据与取舍</h2><p id="trade"></p><p id="night"></p>
+  <p>引擎在第 601 步保存并恢复，最终状态逐字节相同。模型会根据记忆改变决策，无法据此判断人是否更喜欢它。附近关系来自单机模拟，未启用蓝牙。</p>
+  <h2>下一轮先验证什么</h2>
+  <p>固定动作持续时间与昼夜节律，只改变熟悉度对靠近意愿的影响。比较新朋友数量和重逢分布。另行安排独立盲测，看看人能否从姿态读懂宠物的意图。</p>
+</section>
+</main><script>/* SCRIPT */</script></body></html>

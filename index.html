@@ -1,1 +1,61 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101917"><title>DEPET / Genesis Laboratory</title><link rel="stylesheet" href="style.css"></head><body><main><header><div><div class="eyebrow">ARTIFICIAL LIFE RESEARCH / 001</div><h1>DEPET<span>.</span></h1><p>A decentralized society of digital life.</p></div><div class="status"><i></i> LOCAL HABITAT <small>GENESIS v0.1</small></div></header><div class="layout"><section class="habitat"><div class="toolbar"><div><span class="eyebrow">01 / HABITAT</span><h2>The living field</h2></div><div class="controls"><button id="pause">Pause</button><button id="export">Export memory</button></div></div><div class="field"><canvas id="habitat" width="840" height="540" aria-label="Interactive artificial life habitat"></canvas><div class="field-label">SIMULATED PROXIMITY · NO RADIO</div></div><div class="foot"><span>Touch a lifeform to interact.</span><span id="clock">TICK 00000</span></div><div id="warning" role="status"></div></section><aside><section class="specimen"><div class="eyebrow">02 / SPECIMEN</div><canvas id="portrait" width="240" height="180" aria-label="Selected organism portrait"></canvas><h2 id="name"></h2><div id="identity" class="muted"></div><div id="action" class="action"></div><div id="meters"></div><div class="controls"><button id="gentle">Gentle touch</button><button id="poke">Poke</button></div></section><section class="memory"><div class="eyebrow">03 / CONTINUITY</div><h3>Social memory</h3><div id="relations"></div><h3>Recent events</h3><div id="events"></div></section></aside></div><footer>DEPET LAB / LOCAL-FIRST EXPERIMENT &nbsp; — &nbsp; No cloud inference. No dialogue. No accounts.</footer></main><script type="module" src="src/app.mjs"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07192c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>DEPET · The shallows</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <canvas id="habitat" tabindex="0" role="button" aria-label="Touch your companion. Press Enter to interact."></canvas>
+  <div class="shade"></div>
+  <header>
+    <div class="wordmark"><svg viewBox="0 0 24 22" class="mark" aria-hidden="true"><path d="M7 1h10v2h4v4h2v9h-3v4h-3v-4h-3v5h-4v-5H7v4H4v-4H1V7h2V3h4zM6 8v5h3V8zm9 0v5h3V8z" fill-rule="evenodd"/></svg>DEPET</div>
+    <nav aria-label="Habitat views">
+      <button id="closeup" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Companion</button>
+      <button id="society" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="M8 17h8M7 14l3.5-6M17 14l-3.5-6"/></svg>Society</button>
+    </nav>
+    <div class="actions">
+      <button id="pause" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24"><path id="pauseIcon" d="M7 5h3v14H7zm7 0h3v14h-3z" fill="currentColor" stroke="none"/></svg></button>
+      <button id="journal" aria-label="Open memory" title="Open memory"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg><span>Memory</span></button>
+    </div>
+  </header>
+  <section id="focus" aria-label="Selected companion">
+    <div class="picker">
+      <button id="prev" aria-label="Previous lifeform"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+      <div class="caption">
+        <h1 id="name">Medusa</h1>
+        <span id="activity"></span>
+      </div>
+      <button id="next" aria-label="Next lifeform"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+    </div>
+    <p id="hint" aria-live="polite">Tap to pet · Hold to poke</p>
+  </section>
+  <footer>
+    <div id="time"><svg viewBox="0 0 24 24"><path id="dayIcon" d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg><span id="clock"></span></div>
+    <div id="local"><i></i><span id="state">Saved locally</span></div>
+  </footer>
+  <p id="warning" role="status"></p>
+</main>
+<dialog id="book" aria-labelledby="bookTitle">
+  <div class="row sticky"><h2 id="bookTitle">Memory</h2><button id="close" aria-label="Close memory"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+  <div class="bio"><canvas id="portrait" width="106" height="106" aria-hidden="true"></canvas><div><strong id="life"></strong><p id="identity"></p><p id="trait"></p></div></div>
+  <div class="meters" id="meters"></div>
+  <div class="row section"><h3>Encounters</h3><span id="peerCount"></span></div>
+  <div id="bonds"></div>
+  <div class="row section"><h3>Recent memories</h3><span id="tick"></span></div>
+  <div id="events"></div>
+  <div class="section"><h3>Local archive</h3><p id="archiveInfo">One file holds every lifeform, touch and bond still in memory. Keep it private. The file is unencrypted.</p></div>
+  <div class="files"><button id="export">Export JSON</button><button id="import">Restore file</button></div>
+  <input type="file" hidden id="file" accept=".json,application/json">
+  <div id="confirm" hidden><p id="prompt"></p><div class="files"><button id="accept">Restore</button><button id="cancel">Cancel</button></div></div>
+  <p id="message" role="status"></p>
+  <button id="backup" hidden>Export previous habitat</button>
+  <small>DEPET 0.1 · EXPERIMENT 002<br>Simulated proximity · Radio off</small>
+</dialog>
+<script type="module" src="src/app.mjs"></script>
+</body></html>

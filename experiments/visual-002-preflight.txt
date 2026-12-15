@@ -1,0 +1,7 @@
+Before correction · 360px projection test · 2026-12-16
+Worst projected edge excess = 12.143587500000024 CSS px.
+Seed 42, Moth, normalized outer pixel extent 37/96. For each of 42,97,7331 × 12 animals × 60 phases spaced .17, evaluate
+360 * (1.05 * 1.049 * extent + .135 * (.46*1.15+.28) - .5).
+This is an upper bound combining drift, position and maximum touch feedback. It was not an observed human session. A margin, applied after easing, now limits only the projected sprite center. The engine is unchanged.
+Before correction · society spacing
+For 360×740, 720×900 and 1440×900 at ticks 0–1199 for the same three seeds, minimum center-to-center spacing divided by the renderer radius was 2.139516, 2.118787 and 2.159683 respectively.
