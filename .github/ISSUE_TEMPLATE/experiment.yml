@@ -1,0 +1,25 @@
+name: Experiment · 研发提案
+description: Propose a behavior, interaction or hardware experiment.
+title: "[Lab] "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question · 想验证的问题
+      description: What might change what the pet does next?
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Method · 对照和操作
+      description: Name one change, a baseline and the test environment. Use synthetic data.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Decision · 如何判断
+      description: Include a failure condition and distinguish simulated results from device tests.
+    validations:
+      required: true

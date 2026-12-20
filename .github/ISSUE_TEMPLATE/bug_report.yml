@@ -1,0 +1,27 @@
+name: Bug report · 问题反馈
+description: Report a reproducible problem with the habitat, save data or offline demo.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "This is a public issue. Use a test world. 请勿上传真实存档、设备标识或凭据。"
+  - type: input
+    id: platform
+    attributes:
+      label: Environment · 运行环境
+      placeholder: "Browser or Node version, OS, demo or commit"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps · 复现步骤
+      description: Include the synthetic seed and tick when relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior · 预期与实际表现
+    validations:
+      required: true

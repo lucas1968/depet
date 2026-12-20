@@ -4,3 +4,12 @@ output/
 .DS_Store
 .local/
 *.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+DEPET-T*.json
+*.keystore
+*.jks
+local.properties

@@ -1,9 +1,11 @@
 {
-  "name": "depet-genesis",
+  "name": "depet",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "build": "node tools/build.mjs && node tools/review.mjs && node tools/browser-check.mjs",
@@ -11,6 +13,8 @@
     "evaluate": "node tools/evaluate.mjs",
     "cycle": "node tools/cycle.mjs",
     "next": "node tools/next.mjs",
-    "serve": "node tools/serve.mjs"
-  }
+    "serve": "node tools/serve.mjs",
+    "start": "npm run build && npm run serve"
+  },
+  "description": "A local-first habitat for twelve artificial lifeforms."
 }

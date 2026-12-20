@@ -1,58 +1,61 @@
-# DEPET · v0.1 · Experiment 002
+<p align="center">
+  <img src="docs/depet.jpeg" width="100%" alt="DEPET · Give Digital Life a Soul. 掌上数字宠物概念图">
+</p>
 
-An offline, touch-first habitat with twelve procedural species. This branch continues Genesis. Its original constitution, nine tests, baseline engine and recorded outcomes are preserved. The default world is a reproducible simulation with seed 42. All pets live on one computer.
+<h1 align="center">A Decentralized Society of AI Pets.</h1>
+<p align="center">
+  <a href="https://github.com/lucas1968/depet/raw/refs/heads/main/docs/DEPET.zip"><strong>下载离线试玩版</strong></a> ·
+  <a href="docs/START-HERE.md">共研指南</a> ·
+  <a href="https://github.com/lucas1968/depet/issues">开发任务</a> ·
+  <a href="docs/REPLAY.md">Developer guide</a>
+</p>
 
-**中文实验记录**　[第 002 轮结果](docs/RESULTS-002.md) · [预注册](docs/EXPERIMENT-002.md) · [后续计划](docs/ROADMAP.md) · [Android 实施计划](docs/ANDROID-PLAN.md)
+**第二次见面，它还记得对方吗？** 轻触水母，它会眯起眼睛。留它独处一会儿，它会休息、探索，或游向熟悉的同伴。打开记忆簿，可以看到它刚刚遇到了谁。
 
-## Use the prototype
+DEPET is a pocket-sized artificial life experiment. Twelve creatures share a simulated habitat. Each has a temperament, a rhythm and a local memory of its encounters.
 
-Open the supplied DEPET_v0.1.html in a browser. Tap or stroke to pet. Hold over 500 ms and release to poke. Switch to Society and select another animal without touching its mood. Use the arrows to cycle. Enter or Space gives a gentle touch, Shift plus either key gives a poke when the canvas is focused. Pause stops the simulation clock. Touch inputs within two ticks of the previous accepted touch give visual feedback without adding another event. Open Memory for a paused view, event trail, relationships and archive controls.
+<p align="center">
+  <img alt="Companion · 水母特写" width="32%" src="docs/companion.jpeg">
+  <img alt="Society · 十二只生物的相遇" width="32%" src="docs/society.jpeg">
+  <img alt="Memory · 本地的关系与经历" width="32%" src="docs/memory.jpeg">
+</p>
 
-The whole world is saved locally at each tick. The legacy Genesis key is left intact. A unique backup key is reserved before a confirmed restore. The previous habitat can also be exported during that session. Archives are plaintext JSON, with the most recent 64 events per animal and longer-lived bond counts and trust. There is no account, sync, radio, cryptographic identity or remote inference. Time freezes while closed or hidden. Avoid two concurrent writers to one origin. File-URL persistence varies by browser, and moving the file can change the local store. Use Export JSON before moving it. A storage warning means the session is temporary.
-
-Open DEPET_Lab_002.html for a 36-second masked A/B comparison in Chinese. It runs the two engines with the same artwork. It uses no archives and records no votes. Development review and automated graphics checks are separate from independent human evaluation, which remains outstanding.
-
-## Reproduce from source
-
-Node.js 20+ and Git for branching. No package installation is required. Run inside the source directory.
-
-```sh
-npm test
-npm run simulate -- 42 240
-npm run evaluate
-npm run cycle
-npm run serve
-```
-
-The local server serves only built documents on loopback. Visit [the habitat](http://127.0.0.1:8000/), [the viewer](http://127.0.0.1:8000/lab) or [browser checks](http://127.0.0.1:8000/check). Click Run checks and keep the test tab in front. Its six checks use synthetic stores. Confirm real touch, JSON and reload separately. Stop the server with Ctrl+C. The older Python smoke script is archived under tests/fixtures and targets only Genesis.
-
-Each cycle writes a new timestamped directory under .local/runs containing the test transcript, fresh simulation, contact distribution, builds, hashes, failure reason when present and a technical decision. A cycle stops on failure or budget exhaustion. The receipt marks human and browser review as pending for each new run. The delivered experiment's browser evidence lives in experiments/browser-002.md. The fixed 002 viewer refuses to display changed evidence as its own. Build all documents with npm run build on the delivered branch. Use node tools/build.mjs for a new prototype without the historical comparison.
-
-## Git and rollback
-
-The source kit includes DEPET.git.bundle alongside the source directory. From the unzipped kit, clone it to a **new** directory to work with history.
-
-```sh
-git clone -b experiment/002-recognition DEPET.git.bundle DEPET-dev
-cd DEPET-dev
-git log --all --oneline --decorate
-git worktree add --detach ../DEPET-Genesis 3395fb5
-```
-
-The extra worktree is a non-destructive rollback reference. Run the Genesis version on a separate local origin. Keep the v0.1 JSON export before changing versions. The main branch holds only the original constitution and preregistration. No external remote is required.
-
-## Next bounded run
-
-From a clean clone of experiment/002-recognition, npm run next prepares a sibling DEPET-E003 worktree on experiment/003-social-diversity and commits its preregistration. It refuses to replace a directory. Add the proposed isolated change in that worktree, run npm run cycle there and inspect the comparison. The unchanged model must fail the new target. The runner never promotes a branch, invents a rating or starts a scheduled job. Future hypotheses and implementation still need an agent or engineer.
-
-## Module map
-
-| Area | File | Responsibility |
+| Companion · 陪伴 | Society · 相遇 | Memory · 记忆 |
 | --- | --- | --- |
-| Behavior | src/engine.mjs | Fixed-step simulation, personality, affect, social memory, input, RNG and validation |
-| Persistence | src/storage.mjs | Legacy reads, storage errors, conflicts, backup and confirmed restore |
-| Visuals | src/visual.mjs, src/sea.mjs, src/stage.mjs | Seeded anatomy, seabed, motion and display-only overlap resolution |
-| Interface | index.html, style.css, src/app.mjs | Pointer, keyboard, lifecycle, memory and file controls |
-| Research | tools/evaluate.mjs, tools/distribution.mjs, tests | Matched comparison, exploratory social counts, regression and browser fixtures |
-| Lab | tools/cycle.mjs, tools/next.mjs, lab | Bounded verification, branch setup, masked replay and the next plan |
-| Evidence | docs, experiments | Historical decisions, frozen data, failed attempts, Android path and roadmap |
+| 轻触或滑动安抚，按住半秒再松开轻戳。 | 看 12 只生物自由活动，点任意一只切换视角。 | 查看最近 64 条经历与关系摘要，导出或恢复本地存档。 |
+
+## Run locally
+
+需要 Node.js 20+ 和 Git。没有第三方运行依赖，也无需账号或模型密钥。
+
+```sh
+git clone https://github.com/lucas1968/depet.git
+cd depet
+npm test
+npm start
+```
+
+打开 [栖息地](http://127.0.0.1:8000/) · [36 秒盲测回放](http://127.0.0.1:8000/lab) · [浏览器自检](http://127.0.0.1:8000/check)。要快速体验，下载页首的 ZIP，解压后用浏览器打开 `DEPET.html`。长期存档请使用同一个本地地址，并在更换环境前导出。**存档是明文，请勿上传。**
+
+## The second encounter
+
+<img align="right" width="27%" alt="磨砂透明外壳与 USB-C 接口设计概念" src="docs/object.jpeg">
+
+**现阶段 · Lab 002**<br>
+浏览器在一台设备上模拟相遇。动作有持续时间，熟悉度会改变接近或退避的倾向。三组实验中，总相遇次数从 1,972 增至 2,250，至少见过两次的配对却从 88 对降至 84 对。[查看实验记录](docs/RESULTS-002.md)
+
+**下一步 · 两台设备，一次重逢**<br>
+两位主人都同意打招呼后，双方各记一次。分开、断网、重启，再次靠近，观察它们是否认出对方。先用两台现有安卓设备验证，真机 BLE、Bitchat 互通和硬件续航均待实测。封面与右图为工业设计概念，三张界面图来自浏览器原型。
+
+<br clear="right">
+
+## Build with us
+
+| 想做的事 | 从这里开始 |
+| --- | --- |
+| 调整性格、触摸和社交行为 | [生命引擎](src/engine.mjs) · [熟悉度对照实验](lab/plan-003.md) |
+| 让生物动起来 | [绘制与姿态](src/visual.mjs) · [场景](src/sea.mjs) · [交互](src/app.mjs) |
+| 在手机上保存同一只宠物 | [存档逻辑](src/storage.mjs) · [Android 方案](docs/ANDROID-PLAN.md) |
+| 验证第一次离线重逢 | [双机验收步骤](docs/START-HERE.md) · [开发任务](https://github.com/lucas1968/depet/issues) |
+
+[产品原则](CONSTITUTION.md) · [研发路线](docs/ROADMAP.md) · [实验回放与历史版本](docs/REPLAY.md) · [提交指南](CONTRIBUTING.md)

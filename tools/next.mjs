@@ -4,7 +4,7 @@ import {existsSync,copyFileSync,constants} from 'node:fs';
 import {resolve} from 'node:path';
 const call=(dir,...args)=>execFileSync('git',args,{cwd:dir,encoding:'utf8',timeout:15000}).trim();
 const here=process.cwd(),target=resolve(here,'../DEPET-E003');
-if(!existsSync('.git'))throw Error('Clone DEPET.git.bundle first');
+if(!existsSync('.git'))throw Error('Run this inside a Git clone of the experiment/002-recognition branch');
 if(existsSync(target)||existsSync('docs/EXPERIMENT-003.md'))throw Error('Refusing to replace an existing experiment');
 if(call(here,'status','--porcelain'))throw Error('Preserve current edits before branching');
 if(call(here,'branch','--show-current')!=='experiment/002-recognition')throw Error('Start at the reviewed 002 branch');
