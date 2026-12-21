@@ -37,6 +37,6 @@ To inspect Genesis without changing the main checkout, run the following after c
 git worktree add --detach ../DEPET-genesis origin/experiment/001-genesis
 ```
 
-For the optional [003 study](../lab/plan-003.md), create a separate clone with `git clone -b experiment/002-recognition https://github.com/lucas1968/depet.git ../DEPET-002`. In that clean 002 clone, `npm run next` creates a sibling worktree and commits the study plan before edits. For routine contributions, branch from main as described in [Contributing](../CONTRIBUTING.md).
+For the optional [003 study](../lab/plan-003.md), create a separate clone with `git clone -b experiment/002-recognition https://github.com/lucas1968/depet.git ../DEPET-002`. In that clean 002 clone, `npm run next` creates a sibling worktree and commits the study plan before edits. For routine contributions, branch from `main`.
 
 [Lab 002 results](RESULTS-002.md) · [Two-device test](START-HERE.md) · [README](../README.md)
