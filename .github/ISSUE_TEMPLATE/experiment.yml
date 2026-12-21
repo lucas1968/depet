@@ -1,25 +1,21 @@
-name: Experiment · 研发提案
-description: Propose a behavior, interaction or hardware experiment.
-title: "[Lab] "
+name: "Open idea · 一起创作"
+description: "Share a moment, question, artwork or experiment. 一句话就可以开始。"
 body:
-  - type: textarea
-    id: question
+  - type: markdown
     attributes:
-      label: Question · 想验证的问题
-      description: What might change what the pet does next?
+      value: "Ideas in any medium are welcome. 这里是公开讨论，请用虚构场景代替真实身份、私人存档和位置记录。"
+  - type: textarea
+    id: moment
+    attributes:
+      label: "What do you imagine? · 你希望发生怎样的一刻？"
+      description: "A question, sketch, sound or link is enough. 欢迎全新的方向，也可以分享已经做好的作品。"
+      placeholder: "如果它记得一场雨，却不记得在哪里下过，它会怎样打招呼？"
     validations:
       required: true
   - type: textarea
-    id: method
+    id: invitation
     attributes:
-      label: Method · 对照和操作
-      description: Name one change, a baseline and the test environment. Use synthetic data.
+      label: "An invitation · 想邀请大家一起探索什么？"
+      description: "Optional. 可以留空，或说说想得到的反馈、遇到的困惑和希望一起尝试的方向。"
     validations:
-      required: true
-  - type: textarea
-    id: evidence
-    attributes:
-      label: Decision · 如何判断
-      description: Include a failure condition and distinguish simulated results from device tests.
-    validations:
-      required: true
+      required: false
