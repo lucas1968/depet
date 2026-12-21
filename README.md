@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">A Decentralized Society of AI Pets.</h1>
-<p align="center"><a href="README.en.md">English</a>　·　<a href="CONTRIBUTING.md">参与共创</a>　·　<a href="AGENTS.md">给开发者的 Agent</a></p>
+<p align="center"><a href="README.en.md">English</a>　·　<a href="AGENTS.md">给开发者的 Agent</a></p>
 
 **如果看不到名字，你怎么认出一位老朋友？**
 
@@ -69,7 +69,7 @@
 
 从你在意的一个瞬间开始。可以画一张草图，做一段动作，试一种材料，写一个独立原型，或带来一次真实的观察。**产品形态、交互方式、技术路线和功能范围都留给创作者探索。**
 
-[参与共创](CONTRIBUTING.md) · [给 Agent 的创作背景](AGENTS.md) · [交流想法](https://github.com/lucas1968/depet/issues) · [MIT](LICENSE)
+[给 Agent 的创作背景](AGENTS.md) · [交流想法](https://github.com/lucas1968/depet/issues) · [MIT](LICENSE)
 
 <details>
 <summary>早期探索 · Lab 002 浏览器原型与实验记录</summary>
