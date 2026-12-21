@@ -13,7 +13,7 @@
 
 ## Reproducing this series
 
-The original [CONSTITUTION.md](../CONSTITUTION.md) is a frozen input to this study. Its implementation choices apply to this series. For independent explorations, see [Contributing](../CONTRIBUTING.md). Favor a single measurable change. Run npm run next from a clean 002 Git clone to prepare the 003 worktree, including the frozen plan commit. The next engine change belongs there. npm run cycle retains technical output under a new .local/runs directory even for a failed comparison. Preserve selected evidence with a new result note before advancing. No background job or external publication is implied.
+The original [CONSTITUTION.md](../CONSTITUTION.md) is a frozen input to this study. Its implementation choices apply to this series. Favor a single measurable change. Run npm run next from a clean 002 Git clone to prepare the 003 worktree, including the frozen plan commit. The next engine change belongs there. npm run cycle retains technical output under a new .local/runs directory even for a failed comparison. Preserve selected evidence with a new result note before advancing. No background job or external publication is implied.
 
 ## Limits of this experiment runner
 
