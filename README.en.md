@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">A Decentralized Society of AI Pets.</h1>
-<p align="center"><a href="README.md">中文</a>　·　<a href="CONTRIBUTING.md">Contribute</a>　·　<a href="AGENTS.md">For agents</a></p>
+<p align="center"><a href="README.md">中文</a>　·　<a href="AGENTS.md">For agents</a></p>
 
 **What would make you recognize a friend without seeing a name?**
 
@@ -55,7 +55,7 @@ How would a shy creature say “I remember you” through sound alone? What migh
 
 Start with a moment you care about. A material sample, a drawing, a sound study, a field observation or a working prototype can all belong here. The medium, technology and scope are yours to choose.
 
-[Contribute](CONTRIBUTING.md) · [Context for agents](AGENTS.md) · [Open a conversation](https://github.com/lucas1968/depet/issues) · [MIT](LICENSE)
+[Context for agents](AGENTS.md) · [Open a conversation](https://github.com/lucas1968/depet/issues) · [MIT](LICENSE)
 
 <details>
 <summary>Earlier work · Lab 002</summary>
