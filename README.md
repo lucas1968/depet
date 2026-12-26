@@ -84,4 +84,6 @@
 
 [离线试玩包](https://github.com/lucas1968/depet/raw/refs/heads/main/docs/DEPET.zip) · [运行与复现](docs/REPLAY.md) · [实验记录](docs/RESULTS-002.md)
 
+第一代实体原型：**[Arduino UNO R4 WiFi 上的「蛍 / HOTARU」](firmware/uno-r4-genesis/README.md)** · [硬件识别、接线与测试指南](docs/hardware/index.html) · [记忆承诺（ERC-8350）](docs/hardware/ERC-8350-MEMORY.md)
+
 </details>

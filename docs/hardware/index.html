@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEPET · 硬件接线与测试指南</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0e1116; color: #e8eef6; font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; line-height: 1.7; }
+  main { max-width: 1080px; margin: 0 auto; padding: 36px 22px 80px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing: .5px; }
+  h2 { font-size: 24px; margin: 46px 0 10px; padding-left: 12px; border-left: 4px solid #ff4d4d; }
+  h3 { font-size: 19px; margin: 26px 0 6px; color: #ffd166; }
+  p { margin: 8px 0; }
+  .sub { color: #8d99aa; margin-bottom: 20px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 16px 0; }
+  .card { background: #181d26; border: 1px solid #2a3240; border-radius: 14px; padding: 16px 18px; }
+  .card b { color: #5bd6e8; }
+  .now { background: #1c2330; border: 1px solid #3a6b7a; border-radius: 16px; padding: 18px 22px; margin: 18px 0; }
+  .now h3 { margin-top: 0; color: #5bd6e8; }
+  .warn { background: #2c2216; border: 1px solid #6b5327; border-radius: 14px; padding: 14px 18px; color: #ffe0a3; }
+  code { background: #222a36; padding: 2px 7px; border-radius: 6px; font-family: Consolas, Menlo, monospace; font-size: 90%; color: #ffd9a0; }
+  pre { background: #161b23; border: 1px solid #2a3240; border-radius: 12px; padding: 14px 16px; overflow-x: auto; font-family: Consolas, Menlo, monospace; font-size: 13.5px; line-height: 1.55; color: #cfe3f2; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; background: #161b23; border-radius: 12px; overflow: hidden; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #2a3240; font-size: 14.5px; }
+  th { color: #8d99aa; font-weight: 600; background: #1b212b; }
+  tr:last-child td { border-bottom: none; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 700; border: 1px solid #3a4454; }
+  .p0 { color: #ff79a0; } .p1 { color: #ffd166; } .p2 { color: #5bd6e8; } .p3 { color: #7ce38b; } .p4 { color: #58a6ff; } .p5 { color: #ff9646; }
+  figure { margin: 18px 0 6px; }
+  figure img { width: 100%; border-radius: 14px; border: 1px solid #2a3240; display: block; }
+  figcaption { color: #8d99aa; font-size: 13.5px; margin-top: 6px; }
+  ul { padding-left: 22px; } li { margin: 4px 0; }
+  .toc a { color: #5bd6e8; text-decoration: none; margin-right: 14px; font-size: 14px; }
+  .toc a:hover { text-decoration: underline; }
+  .kbd { color: #7ce38b; }
+  footer { margin-top: 48px; color: #6c7788; font-size: 13px; border-top: 1px solid #2a3240; padding-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>DEPET · 硬件接线与测试指南</h1>
+  <p class="sub">Arduino UNO R4 WiFi（已识别：COM3，VID 0x2341 / PID 0x1002）· 第一代实体生命原型「蛍 / HOTARU」</p>
+
+  <div class="now">
+    <h3>先看这里：第一里程碑不用接任何线</h3>
+    <p><b>阶段 0</b> 只使用主板上自带的两样东西：</p>
+    <ul>
+      <li><b>12×8 LED 矩阵</b>（板子正面上方那一小块点阵）——生命体的身体和脸</li>
+      <li><b>LOVE 心形焊盘</b>（把板子翻到背面，找到心形焊锡块）——电容触摸，手指直接按住 1–3 秒即可</li>
+    </ul>
+    <p>现在板上跑的是 <b>bring-up 测试固件</b>，你可以立刻验证触摸焊盘是否灵敏：</p>
+    <pre>python E:\depet\host\touch_probe.py</pre>
+    <p>然后<b>用手指按住主板背面的心形焊盘</b> 1–3 秒。看到 <code>touch_delta</code> 从 0–40 跳到几百、并出现 <code>TOUCHED!</code> 就说明触摸正常。</p>
+    <p><b>正式固件（v0.1.0）已烧录并跑通</b>：矩阵上现在住着「蛍 / HOTARU」——会自己呼吸、眨眼、张望、游走、好奇、发出邀请、打哈欠、睡觉、做梦。不用接线，直接按心形焊盘即可互动：按住 → 眯眼鼓起来；松手 → 回头看刚才被碰的地方；摸太久 → 害羞躲开。</p>
+  </div>
+
+  <div class="now" style="border-color:#6b5327;background:#241c12;">
+    <h3 style="color:#ffd166;margin-top:0;">D套餐（无电阻 / 无电容）看这里 → 只用模块版</h3>
+    <p>不需要电阻、电容、面包板。只找 <b>3–4 个针脚、印着 VCC / GND / AO / DO / OUT</b> 的成品传感器模块；下面这张图就是 D 套餐专用接法。下方 03/04/05 的「散件 + 电阻」图画的是另一种套件版本，<b>可忽略</b>。</p>
+    <figure>
+      <img src="09_modules_no_resistor.png" alt="D套餐 无电阻模块版接法">
+      <figcaption>图 09 · 无电阻模块版：阶段 0 只用板载矩阵 + LOVE 焊盘；之后每阶段只接一个 3–4 脚模块。</figcaption>
+    </figure>
+  </div>
+
+  <div class="now">
+    <h3 style="color:#5bd6e8;margin-top:0;">剩余模块接线图：光线 A0 · 声音 A1 · 左右触摸 D9 / D6</h3>
+    <p>已接好并启用：HC-SR04（D4/D5）+ PIR（D2）+ 板载 LOVE 触摸。下面三张图是剩下的模块，接好一个告诉我一个。</p>
+    <figure>
+      <img src="10_remaining_wiring.png" alt="剩余模块接线图（光线 A0 / 声音 A1 / 左右触摸 D9 D6）">
+      <figcaption>图 10 · 光线模块→A0、声音模块→A1、左右触摸电极→D9/D6；下方附板子上 A0/A1/D9/D6 的位置图。</figcaption>
+    </figure>
+  </div>
+
+  <div class="toc">
+    <a href="#parts">① 找零件</a><a href="#pins">② 引脚总览</a><a href="#light">③ 光线</a><a href="#sound">④ 声音</a><a href="#motion">⑤ 运动</a><a href="#distance">⑥ 距离</a><a href="#touch">⑦ 触摸</a><a href="#fx">⑧ 效果图</a><a href="#test">⑨ 怎么测</a><a href="09_modules_no_resistor.png" target="_blank">D套餐模块版图</a>
+  </div>
+
+  <h2 id="parts">① 先在套件里找出这些零件</h2>
+  <p>你的套件叫 “Super Kit”，不同厂商/版本的传感器可能是<b>散件</b>（光敏电阻、压电片、倾斜开关）也可能是<b>模块</b>（带 3–4 个针脚，印着 VCC / GND / AO / DO / OUT）。两种都支持，下面的图把两种都画出来了。</p>
+  <figure>
+    <img src="01_find_parts.png" alt="零件识别图">
+    <figcaption>图 01 · 零件识别卡。按阶段找：先不用找任何东西；之后每阶段只需要 1 个传感器 + 1–2 个电阻。</figcaption>
+  </figure>
+  <div class="cards">
+    <div class="card"><b>阶段 0（现在）</b><br>只有 UNO R4 WiFi 主板。用背面心形焊盘触摸，不用接线。</div>
+    <div class="card"><b>阶段 2 · 光线</b><br>光敏电阻（圆片带波浪纹）／光敏三极管（透明像 LED）＋ <b>10kΩ</b> 电阻（棕黑橙金）；或 3 脚光线模块。</div>
+    <div class="card"><b>阶段 3 · 声音</b><br>压电片（黑色圆片 2 脚）＋ <b>1MΩ</b> 电阻（棕黑绿金）；或声音模块（AO 输出）。</div>
+    <div class="card"><b>阶段 4 · 运动</b><br>倾斜开关（小圆柱 2 脚）或 PIR 人体感应模块（3 脚）。</div>
+    <div class="card"><b>阶段 5 · 距离</b><br>HC-SR04 超声波模块（蓝板 + 两个银色圆筒，4 脚）。</div>
+    <div class="card"><b>可选 · 左右触摸</b><br>杜邦线 / 铜箔 ×2，做左（D9）右（D6）两个电极。</div>
+  </div>
+  <p class="warn">找不到 / 长得不一样？<b>先别接。</b>拍一张套件「全家福」发给我，我帮你认零件并给出对应接法。</p>
+
+  <h2 id="pins">② 接线总览（引脚分配）</h2>
+  <figure>
+    <img src="02_pin_map.png" alt="引脚分配总览">
+    <figcaption>图 02 · 所有传感器最终使用的引脚。每次只加一个；接好后告诉我，我在固件里打开对应传感器。</figcaption>
+  </figure>
+  <table>
+    <tr><th>功能</th><th>零件</th><th>接到</th><th>阶段</th></tr>
+    <tr><td>触摸（机身）</td><td>背面 LOVE 心形焊盘</td><td><b>无需接线</b>（板载）</td><td><span class="pill p0">阶段 0</span></td></tr>
+    <tr><td>触摸（左/右）</td><td>杜邦线 / 铜箔</td><td>D9（左） / D6（右）</td><td><span class="pill" style="color:#b392f0">可选</span></td></tr>
+    <tr><td>光线</td><td>光敏元件 + 10kΩ</td><td>A0</td><td><span class="pill p1">阶段 2</span></td></tr>
+    <tr><td>声音 / 敲击</td><td>压电片 + 1MΩ</td><td>A1</td><td><span class="pill p2">阶段 3</span></td></tr>
+    <tr><td>运动 / 倾斜</td><td>倾斜开关 或 PIR</td><td>D2</td><td><span class="pill p4">阶段 4</span></td></tr>
+    <tr><td>距离</td><td>HC-SR04</td><td>Trig D4 / Echo D5</td><td><span class="pill p5">阶段 5</span></td></tr>
+  </table>
+  <p class="warn"><b>硬性规则：</b>① 接线前先拔 USB；② <b>D7 保持空着</b>（被电容触摸电路 TSCAP 占用）；③ D0 / D1 不用；④ 所有模块 VCC → 5V、GND → GND（共地）；⑤ 触摸电极只能接 D9 / D6 / 心形焊盘，<b>绝不能</b>接 5V 或 GND；⑥ 不要接 9V/12V 到任何 5V 引脚。</p>
+
+  <h2 id="light">③ 阶段 2 · 光线 → A0</h2>
+  <figure>
+    <img src="03_wiring_light.png" alt="光线传感器接线图">
+    <figcaption>图 03 · 光线：5V → 光敏元件 → A0；A0 → 10kΩ → GND。或 3 脚光线模块：VCC→5V，GND→GND，AO→A0。</figcaption>
+  </figure>
+  <p><b>原理：</b>光敏元件和 10kΩ 组成分压。光越强，A0 电压越高（读数大约 0–1000）。光敏电阻无正负；光敏三极管如果读数不随光变化，把两脚对调一下（5V 下不会坏）。</p>
+
+  <h2 id="sound">④ 阶段 3 · 声音 / 敲击 → A1</h2>
+  <figure>
+    <img src="04_wiring_sound.png" alt="压电片接线图">
+    <figcaption>图 04 · 压电片：一脚 → A1，一脚 → GND；1MΩ 电阻跨接在 A1–GND（与压电片并联）。或 3 脚声音模块：VCC→5V，GND→GND，AO→A1。</figcaption>
+  </figure>
+  <p><b>原理：</b>压电片被敲击时产生电压尖峰，1MΩ 给输入端一个直流通路。把板子放在桌面上，<b>手指轻敲桌面</b>，不要敲板子。</p>
+
+  <h2 id="motion">⑤ 阶段 4 · 运动 / 倾斜 → D2</h2>
+  <figure>
+    <img src="05_wiring_motion.png" alt="倾斜开关接线图">
+    <figcaption>图 05 · 倾斜开关：一脚 → D2，一脚 → GND（固件开内部上拉，不用电阻）。或 PIR 模块：VCC→5V，GND→GND，OUT→D2。</figcaption>
+  </figure>
+
+  <h2 id="distance">⑥ 阶段 5 · 距离 → D4 / D5</h2>
+  <figure>
+    <img src="06_wiring_distance.png" alt="HC-SR04 接线图">
+    <figcaption>图 06 · HC-SR04：VCC→5V，GND→GND，Trig→D4，Echo→D5。两个银色圆筒朝外，前方不要遮挡。</figcaption>
+  </figure>
+
+  <h2 id="touch">⑦ 阶段 0 / 可选 · 触摸</h2>
+  <figure>
+    <img src="07_wiring_touch.png" alt="触摸焊盘与左右电极">
+    <figcaption>图 07 · 机身背部 LOVE 心形焊盘（不用接线）；可选左右触摸片：D9 = 左，D6 = 右。</figcaption>
+  </figure>
+  <p><b>为什么值得加左右触摸：</b>它被摸哪边，就会朝哪边歪头；你收手后，它会回头/低头看你刚才碰过的地方（短期记忆）。只用一个心形焊盘也能玩，只是它分不清左右，会低头“看自己的心口”。</p>
+
+  <h2 id="fx">⑧ 效果图：第一代像素生命「蛍 / HOTARU」</h2>
+  <figure>
+    <img src="08_creature_fx.png" alt="12x8 像素生命效果图">
+    <figcaption>图 08 · 12×8 LED 矩阵效果设计稿（实机为单色红色 LED）。行为不是固定循环，而由 精力 / 情绪 / 好奇心 / 亲密度 / 短期记忆 共同驱动。</figcaption>
+  </figure>
+  <p><b>设计要点：</b>身体会像呼吸一样膨胀/收缩（静息 → 吸气变圆 → 呼气收拢）；眼睛是留白形成的暗区；触须（两根小天线）有竖起、外张、下垂几种姿态；开心会跳、被摸会眯眼、困了会打哈欠、睡着时会有向上飘的微光点、被吓到会瞪大眼缩紧。</p>
+
+  <h2 id="test">⑨ 怎么接入和测试（按阶段）</h2>
+  <table>
+    <tr><th>阶段</th><th>动作</th><th>预期反应（看到 / 串口事件）</th></tr>
+    <tr><td><span class="pill p0">阶段 0</span></td><td>不接线。手指按住背面心形焊盘 1–3 秒，松开。</td><td>按住时：眯眼、身体鼓起来（content）；松手后：2–5 秒内朝被摸的地方看（remember）。连续按住超过 ~5 秒或连戳 4 下：它会害羞躲开（shy）。</td></tr>
+    <tr><td><span class="pill p0">阶段 0</span></td><td>什么都不做，等 20–60 秒。</td><td>自己眨眼、东张西望、游到边缘又折返（explore）、偶尔“邀请”你（触须竖起 + 光点）；放置更久会犯困、打哈欠、睡着（sleep），睡时有微光点向上飘；过几分钟自己醒来。</td></tr>
+    <tr><td><span class="pill p1">阶段 2</span></td><td>接好光线后：手机手电照 / 用手遮住；或把房间灯关掉。</td><td>突然的阴影 → 注意到/受惊；持续亮 → 更有精神；持续昏暗 → 犯困、打哈欠、想睡。</td></tr>
+    <tr><td><span class="pill p2">阶段 3</span></td><td>轻敲桌面 / 重敲桌面；它睡着时轻敲。</td><td>轻敲 → 好奇张望（头转向声音方向）；重敲 → 吓一跳（瞪眼、触须竖直、身体缩紧）；睡着时重敲/连续敲 → 被叫醒。</td></tr>
+    <tr><td><span class="pill p4">阶段 4</span></td><td>轻轻倾斜/晃动板子；或 PIR 前挥手。</td><td>受惊后四处张望；安静后恢复。</td></tr>
+    <tr><td><span class="pill p5">阶段 5</span></td><td>手从 30cm 慢慢靠近到 5cm，再快速靠近一次。</td><td>慢慢靠近 → 注意到（好奇）；突然贴近 → 受惊；停在你面前久了 → 主动邀请你。</td></tr>
+    <tr><td><span class="pill" style="color:#b392f0">可选</span></td><td>加左右触摸片后，分别摸左边（D9）/ 右边（D6）。</td><td>它会朝被摸的那一侧歪/看；松手后回望那一侧。</td></tr>
+  </table>
+
+  <h3>串口工具（正式固件烧录后可用）</h3>
+  <pre># 实时观察：状态、事件、以及 12×8 帧（ASCII 还原它正在显示什么）
+python E:\depet\host\depet_bridge.py --port COM3 --frames
+
+# 发送交互指令（不接传感器也能测试行为）
+python E:\depet\host\depet_bridge.py --port COM3 --send '{"cmd":"pet"}'
+python E:\depet\host\depet_bridge.py --port COM3 --send '{"cmd":"knock","strength":0.8}'
+python E:\depet\host\depet_bridge.py --port COM3 --send '{"cmd":"light","level":0.05}'
+python E:\depet\host\depet_bridge.py --port COM3 --send '{"cmd":"nap"}'
+python E:\depet\host\depet_bridge.py --port COM3 --send '{"cmd":"wake"}'</pre>
+  <p class="sub">（协议是 JSON Lines；本地小语言模型 / 长期记忆 / 多设备社交的扩展口会写在 PROTOCOL.md 里。）</p>
+
+  <h3>安全与顺序</h3>
+  <ul>
+    <li><b>一次只加一个传感器</b>，接好检查后再插 USB。接完告诉我「阶段 X 接好了」，我会烧录启用该传感器的固件并实测。</li>
+    <li>每次改动接线前先拔掉 USB 线；板子放在不导电的桌面（不要放在金属上）。</li>
+    <li>触摸电极的线越短越稳（&lt; 20 cm）；不要用整块金属壳包住主板。</li>
+    <li>模块的 VCC 接 5V、GND 接 GND；不要把 5V 接到信号脚（AO / DO / OUT / A0 / A1 / D4 / D5 / D2）。</li>
+    <li>不确定的零件先拍照，不要猜着接。</li>
+  </ul>
+
+  <footer>
+    DEPET · A Decentralized Society of AI Pets · 第一代实体原型的硬件说明 · 所有图片位于 E:\depet\docs\hardware\
+  </footer>
+</main>
+</body>
+</html>

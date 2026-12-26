@@ -1,0 +1,210 @@
+{
+  "port": "COM3",
+  "started_at": "2026-12-27 00:55:24",
+  "phases": {
+    "A_autonomous_14s": {
+      "state_samples": 34,
+      "actions_seen": [
+        "explore",
+        "idle",
+        "look"
+      ],
+      "shapes_seen": [
+        "exhale",
+        "inhale",
+        "rest"
+      ],
+      "eyes_seen": [
+        "blink",
+        "open"
+      ],
+      "emotions_seen": [
+        "calm"
+      ],
+      "events": [],
+      "energy_start": 0.86,
+      "energy_end": 0.84,
+      "breath_range": [
+        -1,
+        1
+      ],
+      "sample_memory": []
+    },
+    "B_gentle_pet": {
+      "events": [
+        "touch_down",
+        "happy",
+        "touch_up",
+        "remember"
+      ],
+      "actions": [
+        "happy",
+        "remember",
+        "idle",
+        "look"
+      ],
+      "intimacy_after": 0.14
+    },
+    "C_knock_0.85": {
+      "events": [
+        "startle"
+      ],
+      "actions": [
+        "startle",
+        "look",
+        "look"
+      ]
+    },
+    "D_long_hold_shy": {
+      "events": [
+        "touch_down",
+        "happy",
+        "shy",
+        "touch_up"
+      ],
+      "actions": [
+        "look",
+        "happy",
+        "shy",
+        "idle"
+      ],
+      "shy_seen": true
+    },
+    "E_nap_wake": {
+      "events": [
+        "yawn",
+        "sleep",
+        "wake"
+      ],
+      "actions": [
+        "yawn",
+        "sleep",
+        "waking",
+        "look"
+      ],
+      "sleep_seen": true,
+      "wake_seen": true
+    },
+    "F_distance_approach": {
+      "events": [
+        "startle"
+      ],
+      "actions": [
+        "startle",
+        "look"
+      ]
+    },
+    "G_light_shadow": {
+      "events": [
+        "notice",
+        "remember"
+      ],
+      "actions": [
+        "look",
+        "remember"
+      ]
+    },
+    "H_low_energy": {
+      "events": [
+        "yawn",
+        "sleep"
+      ],
+      "actions": [
+        "yawn",
+        "sleep"
+      ],
+      "sleep_seen": true
+    },
+    "I_on_demand": {
+      "types": [
+        "state",
+        "frame",
+        "state",
+        "diag",
+        "state",
+        "event"
+      ],
+      "frame_received": true
+    }
+  },
+  "identity": {
+    "hello": {
+      "type": "hello",
+      "fw": "0.1.0",
+      "name": "Hotaru",
+      "species": "hotaru",
+      "board": "uno-r4-wifi",
+      "protocol": 1,
+      "baud": 115200,
+      "t": 8238,
+      "matrix": true,
+      "loveTouch": true,
+      "caps": [
+        "led_matrix",
+        "love_touch"
+      ],
+      "soul": {
+        "seed": 32925,
+        "bond": 0.14,
+        "persisted": true,
+        "temperament": {
+          "curiosity": 0.71,
+          "shyness": 0.57,
+          "affection": 0.61,
+          "energy": 0.5
+        }
+      }
+    },
+    "diag": {
+      "type": "diag",
+      "t": 8238,
+      "matrix": true,
+      "loveOk": true,
+      "touchRaw": 1,
+      "touchThr": 500,
+      "loveDown": false,
+      "lightRawA0": 260
+    },
+    "pong": {
+      "type": "pong",
+      "id": 1,
+      "t": 8238,
+      "fw": "0.1.0"
+    }
+  },
+  "hello_after": {
+    "type": "hello",
+    "fw": "0.1.0",
+    "name": "Hotaru",
+    "species": "hotaru",
+    "board": "uno-r4-wifi",
+    "protocol": 1,
+    "baud": 115200,
+    "t": 83759,
+    "matrix": true,
+    "loveTouch": true,
+    "caps": [
+      "led_matrix",
+      "love_touch"
+    ],
+    "soul": {
+      "seed": 32925,
+      "bond": 0.16,
+      "persisted": true,
+      "temperament": {
+        "curiosity": 0.71,
+        "shyness": 0.57,
+        "affection": 0.61,
+        "energy": 0.5
+      }
+    }
+  },
+  "bridge_stats": {
+    "state": 187,
+    "event": 51,
+    "frame": 1,
+    "hello": 2,
+    "other": 17
+  },
+  "finished_at": "2026-12-27 00:56:40"
+}
