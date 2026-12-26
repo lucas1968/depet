@@ -28,6 +28,7 @@ Usage:
     python depet_memory.py show
     python depet_memory.py verify
     python depet_memory.py export --sequence 1
+    python depet_memory.py eip712 --sequence 1 --chain-id 11155111 --contract 0xRegistry...
     python depet_memory.py forget --yes
 """
 import argparse
@@ -134,6 +135,53 @@ def eip712_digest(delta: dict, domain: dict) -> str:
     )
     struct_hash = b32(transition_id(delta))
     return "0x" + keccak256(b"\x19\x01" + dom_sep + struct_hash).hex()
+
+
+def typed_data_for(delta: dict, domain: dict) -> dict:
+    return {
+        "types": {
+            "EIP712Domain": [
+                {"name": "name", "type": "string"},
+                {"name": "version", "type": "string"},
+                {"name": "chainId", "type": "uint256"},
+                {"name": "verifyingContract", "type": "address"},
+            ],
+            "ExperienceDelta": [
+                {"name": "spaceId", "type": "bytes32"},
+                {"name": "sequence", "type": "uint64"},
+                {"name": "prevStateRoot", "type": "bytes32"},
+                {"name": "deltaCommitment", "type": "bytes32"},
+                {"name": "provenanceCommitment", "type": "bytes32"},
+                {"name": "profileId", "type": "bytes32"},
+                {"name": "locatorCommitment", "type": "bytes32"},
+            ],
+        },
+        "primaryType": "ExperienceDelta",
+        "domain": {
+            "name": str(domain.get("name", "")),
+            "version": str(domain.get("version", "")),
+            "chainId": int(domain.get("chainId", 1)),
+            "verifyingContract": str(domain.get("verifyingContract", ZERO32)),
+        },
+        "message": {
+            "spaceId": delta["spaceId"],
+            "sequence": int(delta["sequence"]),
+            "prevStateRoot": delta["prevStateRoot"],
+            "deltaCommitment": delta["deltaCommitment"],
+            "provenanceCommitment": delta["provenanceCommitment"],
+            "profileId": delta["profileId"],
+            "locatorCommitment": delta["locatorCommitment"],
+        },
+    }
+
+
+def norm_address(addr: str) -> str:
+    h = str(addr).lower()
+    if h.startswith("0x"):
+        h = h[2:]
+    if len(h) != 40 or any(c not in "0123456789abcdef" for c in h):
+        raise SystemExit("--contract must be a 20-byte hex address (0x + 40 hex chars)")
+    return "0x" + h
 
 
 class Store:
@@ -458,6 +506,34 @@ def cmd_export(args):
         print(text)
 
 
+def cmd_eip712(args):
+    store = Store(args.dir)
+    trans = store.transitions()
+    rec = next((r for r in trans if int(r["sequence"]) == int(args.sequence)), None)
+    if rec is None:
+        raise SystemExit(f"no transition with sequence {args.sequence}")
+    domain = {
+        "name": args.name,
+        "version": args.version,
+        "chainId": int(args.chain_id),
+        "verifyingContract": norm_address(args.contract),
+    }
+    delta = rec["delta"]
+    td = typed_data_for(delta, domain)
+    text = json.dumps(td, ensure_ascii=False, indent=2)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as f:
+            f.write(text)
+        print("eip-712 typed data written:", args.out)
+    else:
+        print(text)
+    print("  structHash (transitionId):", rec["transitionId"])
+    print("  eip-712 digest          :", eip712_digest(delta, domain))
+    print("NOTE: sign with eth_signTypedData_v4 using the wallet that authorises the space;")
+    print(f"      name/version/chainId/verifyingContract must match the deployed registry domain "
+          f"(preview used: {domain['name']} {domain['version']} chain {domain['chainId']} @ {domain['verifyingContract']}).")
+
+
 def cmd_forget(args):
     store = Store(args.dir)
     space = store.load_space()
@@ -500,6 +576,13 @@ def main():
     p_exp = sub.add_parser("export", parents=[common])
     p_exp.add_argument("--sequence", type=int, default=1)
     p_exp.add_argument("--out", default=None)
+    p_712 = sub.add_parser("eip712", parents=[common])
+    p_712.add_argument("--sequence", type=int, default=1)
+    p_712.add_argument("--chain-id", type=int, default=1)
+    p_712.add_argument("--contract", required=True)
+    p_712.add_argument("--name", default="DEPET Memory")
+    p_712.add_argument("--version", default="1")
+    p_712.add_argument("--out", default=None)
     p_fgt = sub.add_parser("forget", parents=[common])
     p_fgt.add_argument("--yes", action="store_true")
 
@@ -514,6 +597,8 @@ def main():
         sys.exit(cmd_verify(args))
     elif args.cmd == "export":
         cmd_export(args)
+    elif args.cmd == "eip712":
+        cmd_eip712(args)
     elif args.cmd == "forget":
         cmd_forget(args)
 

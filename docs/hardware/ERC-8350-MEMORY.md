@@ -55,6 +55,25 @@ nextStateRoot = keccak256(abi.encode(keccak256(bytes(MEMORY_STATE_TYPE)), prevSt
 EIP-712 digest (`keccak256(0x1901 ‖ domainSeparator ‖ structHash)`) once the deployed registry's domain is known.
 The tool never signs or sends anything.
 
+### EIP-712 typed data (ready for `eth_signTypedData_v4`)
+
+`eip712` emits the full EIP-712 JSON (`types`, `primaryType: "ExperienceDelta"`, `domain`, `message`) for a
+stored transition, so a wallet can sign it without any conversion:
+
+```powershell
+python E:\depet\host\depet_memory.py eip712 --sequence 2 --chain-id 11155111 `
+  --contract 0x<Registry> --name "…" --version "1" --out E:\depet\memory\eip712-0002.json
+```
+
+- `structHash` of the typed data equals `transitionId`; `hashStruct(ExperienceDelta)` is computed with the same
+  `EXPERIENCE_DELTA_TYPE` string above.
+- Cross-checked with `eth-account 0.14.0`: `encode_typed_data(full_message=…)` gives the identical domain
+  separator, identical struct hash, and the identical full digest
+  (`0x2c22b06a…2eaa` for sequence 2 with the preview domain, chain 11155111, contract `0x1111…1111`);
+  signing and recovering with a test key round-trips correctly.
+- `--name` / `--version` / `--chain-id` / `--contract` are a **preview domain** until the deployed registry's own
+  EIP-712 domain is known — replace them with the registry contract's values before broadcasting.
+
 ---
 
 ## 2. Usage
@@ -79,7 +98,10 @@ python E:\depet\host\depet_memory.py show
 # 6) selective disclosure: evidence pack with private witness for one chosen auditor
 python E:\depet\host\depet_memory.py export --sequence 1 --out E:\depet\memory\evidence-0001.json
 
-# 7) meaningful forgetting: delete local private witnesses (commitments already exported remain opaque)
+# 7) EIP-712 typed data for a wallet (eth_signTypedData_v4), once the registry domain is known
+python E:\depet\host\depet_memory.py eip712 --sequence 2 --chain-id 11155111 --contract 0x<Registry>
+
+# 8) meaningful forgetting: delete local private witnesses (commitments already exported remain opaque)
 python E:\depet\host\depet_memory.py forget --yes
 ```
 
