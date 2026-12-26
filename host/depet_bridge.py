@@ -67,6 +67,24 @@ def decode_frame(hexstr):
     return rows
 
 
+def decode_frame16(hexstr):
+    if not hexstr or len(hexstr) < 64:
+        return None
+    try:
+        data = bytes.fromhex(hexstr[:64])
+    except ValueError:
+        return None
+    rows = []
+    for r in range(16):
+        row = []
+        for c in range(16):
+            i = r * 16 + c
+            on = (data[i >> 3] >> (i & 7)) & 1
+            row.append("#" if on else ".")
+        rows.append("".join(row))
+    return rows
+
+
 class Bridge:
     def __init__(self, port, baud=BAUD, log_path=None, show_states=True, show_frames=False,
                  show_events=True, quiet=False):
@@ -128,18 +146,16 @@ class Bridge:
             print(text, flush=True)
 
     def _print_frame(self, hexstr, label=""):
-        rows = decode_frame(hexstr)
+        rows = decode_frame16(hexstr) if len(hexstr or "") >= 64 else decode_frame(hexstr)
         if not rows:
             return
         self.last_frame = rows
-        lines = []
-        if label:
-            lines.append(f"+------------+  {label}")
-        else:
-            lines.append("+------------+")
+        width = len(rows[0])
+        border = "+" + "-" * (width + 2) + "+"
+        lines = [border + ("  " + label if label else "")]
         for row in rows:
             lines.append(f"|{row}|")
-        lines.append("+------------+")
+        lines.append(border)
         self._say("\n".join(lines))
 
     @staticmethod
@@ -175,11 +191,14 @@ class Bridge:
             self._state_seen += 1
             if self.show_states:
                 self._say(self._fmt_state(obj))
-            if self.show_frames and "frame" in obj:
-                self._print_frame(obj["frame"], f"t={obj.get('t', 0) / 1000:.1f}s {obj.get('action')} / {obj.get('emotion')}")
+            if self.show_frames:
+                if "frame16" in obj:
+                    self._print_frame(obj["frame16"], f"t={obj.get('t', 0) / 1000:.1f}s {obj.get('action')} / {obj.get('emotion')} (16x16)")
+                elif "frame" in obj:
+                    self._print_frame(obj["frame"], f"t={obj.get('t', 0) / 1000:.1f}s {obj.get('action')} / {obj.get('emotion')}")
         elif t == "frame":
             self.stats["frame"] += 1
-            self._print_frame(obj.get("fb", ""), f"t={obj.get('t', 0) / 1000:.1f}s frame")
+            self._print_frame(obj.get("fb16") or obj.get("fb", ""), f"t={obj.get('t', 0) / 1000:.1f}s frame")
         elif t == "event":
             self.stats["event"] += 1
             if self.show_events:
@@ -288,6 +307,17 @@ def repl_to_json(text):
         return {"cmd": "replay", "count": int(num(0, 3))}, None
     if cmd == "lcdtest":
         return {"cmd": "lcdtest"}, None
+    if cmd == "mxtest":
+        return {"cmd": "mxtest"}, None
+    if cmd == "mxswap":
+        return {"cmd": "mxcfg", "swap": True}, None
+    if cmd == "mxmode":
+        return {"cmd": "mxcfg", "mode": int(num(0, 0))}, None
+    if cmd == "mxflip":
+        axis = rest[0].lower() if rest else "x"
+        return {"cmd": "mxcfg", "flipx": axis in ("x", "xy", "both"), "flipy": axis in ("y", "xy", "both")}, None
+    if cmd == "mxbitrev":
+        return {"cmd": "mxcfg", "bitrev": True}, None
     if cmd == "rhythm":
         vals = []
         for x in rest:

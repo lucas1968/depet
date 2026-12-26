@@ -119,7 +119,7 @@ See [PROTOCOL.md](PROTOCOL.md). JSON Lines at 115200 baud: `hello`, `state`, `ev
 
 ## v0.1.0 feature set (all verified on the UNO R4 WiFi)
 
-- **Display**: onboard 12×8 LED matrix (creature) + I2C LCD1602 `0x27` mirror (double-wide face, emotion word, `E[###---] C[##-]` bars, `REPLAY i/n`, `WELCOME BACK`).
+- **Display**: onboard 12×8 LED matrix + optional MAKEROBO I2C 16×16 LED matrix (two HT16K33 at `0x70`/`0x71`; dedicated 16×16 sprite: 3×3 eyes, 3-pixel feelers, feet, particles; `mxcfg` mapping persisted to EEPROM; `frame16` hex over serial) + optional I2C LCD1602 mirror (double-wide face, emotion word, bars, `REPLAY i/n`, `WELCOME BACK`).
 - **Senses**: LOVE pad touch, D9/D6 side touch, A0 light, A1 sound/knock (+ rhythm capture), D2 PIR, D4/D5 HC-SR04.
 - **Voice**: generative modular ambient tone on D3 (SoftTone, 1/16 duty, ~4-cycle plucks, low registers; non-repeating random walk + interaction motifs + rhythm echo; mic deaf window).
 - **Memory**: 16-entry EEPROM journal + `lifeSec`, `diary` / `replay` / `forget`; 2 rhythm memories (hash of intervals only, no time/place/identity); soul = bond + 4 traits + seed16.
@@ -130,3 +130,4 @@ See [PROTOCOL.md](PROTOCOL.md). JSON Lines at 115200 baud: `hello`, `state`, `ev
   - `host/depet_memory.py` — ERC-8350 `ExperienceDelta` commitments + `verify` / `export` / `forget` (see `docs/hardware/ERC-8350-MEMORY.md`)
   - `host/depet_llm.py` — inner voice via local LLM (`echo` fallback / `ollama` / OpenAI-compatible), sends low-key intents (`pet`, `rhythm`, `nap`, `wake`)
   - `host/verify_hardware.py` — scripted real-board regression
+  - `host/depet_peer.py` — rhythm social peer (`--virtual` repeated encounters or `--port-b` two-board relay)

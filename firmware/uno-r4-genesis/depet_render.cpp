@@ -167,6 +167,142 @@ void renderFrame(const Pose &p, uint8_t fb[kRows][kCols]) {
   }
 }
 
+// ============================================================================
+// 16x16 renderer for the external LED matrix (two HT16K33 chips)
+// ============================================================================
+namespace {
+
+struct Shape16Def {
+  uint8_t top;
+  uint8_t n;
+  uint8_t w[12];
+  uint8_t anchor;
+};
+
+const Shape16Def kShape16[SHAPE_COUNT] = {
+    /* SHAPE_EXHALE */ {5, 9, {4, 8, 10, 10, 10, 10, 10, 8, 4}, 5},
+    /* SHAPE_REST   */ {4, 10, {6, 8, 10, 12, 14, 14, 12, 10, 8, 6}, 4},
+    /* SHAPE_INHALE */ {3, 11, {4, 8, 10, 12, 14, 14, 14, 14, 12, 10, 8}, 3},
+    /* SHAPE_TALL   */ {2, 12, {2, 4, 8, 10, 12, 14, 14, 12, 10, 8, 6, 4}, 4},
+    /* SHAPE_SLEEP  */ {6, 10, {6, 8, 10, 12, 14, 14, 12, 10, 8, 6}, 6},
+};
+
+inline void setPx16(uint8_t fb[16][16], int r, int c, uint8_t v) {
+  if (r >= 0 && r < 16 && c >= 0 && c < 16) fb[r][c] = v;
+}
+
+inline void clearRect16(uint8_t fb[16][16], int r, int c, int h, int w) {
+  for (int rr = r; rr < r + h; rr++)
+    for (int cc = c; cc < c + w; cc++) setPx16(fb, rr, cc, 0);
+}
+
+}  // namespace
+
+void renderFrame16(const Pose &p, uint8_t fb[16][16]) {
+  memset(fb, 0, (size_t)16 * 16);
+  int dx = iround((p.x - 5.5f) * 1.5f) + (int)p.jitterX;
+  if (dx < -3) dx = -3;
+  if (dx > 3) dx = 3;
+  const int dy = iround(p.yOff * 1.5f + p.bob * 2.0f);
+  const ShapeId sid = (p.shape < SHAPE_COUNT) ? p.shape : SHAPE_REST;
+  const Shape16Def &sh = kShape16[sid];
+  const int cxI = 8 + dx;
+
+  for (int i = 0; i < sh.n; i++) {
+    const int r = sh.top + i + dy;
+    if (r < 0 || r >= 16) continue;
+    const int w = sh.w[i];
+    const int c0 = 8 - w / 2 + dx;
+    for (int c = c0; c < c0 + w; c++) {
+      if (c >= 0 && c < 16) fb[r][c] = 1;
+    }
+  }
+
+  if (sid != SHAPE_SLEEP && p.tuck < 0.5f) {
+    const int fr = 14 + dy;
+    for (int k = 0; k < 2; k++) {
+      setPx16(fb, fr, cxI - 3 + k, 1);
+      setPx16(fb, fr, cxI + 1 + k, 1);
+    }
+  }
+
+  {
+    const int ay = sh.anchor + dy;
+    const int l = cxI - 3;
+    const int r = cxI + 2;
+    switch (p.feel) {
+      case FEEL_PERK:
+        setPx16(fb, ay - 1, l, 1); setPx16(fb, ay - 2, l, 1); setPx16(fb, ay - 3, l, 1);
+        setPx16(fb, ay - 1, r, 1); setPx16(fb, ay - 2, r, 1); setPx16(fb, ay - 3, r, 1);
+        break;
+      case FEEL_WIDE:
+        setPx16(fb, ay - 1, l - 1, 1); setPx16(fb, ay - 2, l - 2, 1); setPx16(fb, ay - 3, l - 3, 1);
+        setPx16(fb, ay - 1, r + 1, 1); setPx16(fb, ay - 2, r + 2, 1); setPx16(fb, ay - 3, r + 3, 1);
+        break;
+      case FEEL_DROOP:
+        setPx16(fb, ay - 1, l - 1, 1); setPx16(fb, ay - 1, l - 2, 1); setPx16(fb, ay - 1, l - 3, 1);
+        setPx16(fb, ay - 1, r + 1, 1); setPx16(fb, ay - 1, r + 2, 1); setPx16(fb, ay - 1, r + 3, 1);
+        break;
+      case FEEL_DEFAULT:
+      default:
+        setPx16(fb, ay - 1, l, 1); setPx16(fb, ay - 2, l - 1, 1); setPx16(fb, ay - 3, l - 2, 1);
+        setPx16(fb, ay - 1, r, 1); setPx16(fb, ay - 2, r + 1, 1); setPx16(fb, ay - 3, r + 2, 1);
+        break;
+    }
+  }
+
+  {
+    const int eyeTop = 8 + dy + ((sid == SHAPE_SLEEP) ? 2 : 0);
+    const int eyes[2] = {cxI - 4, cxI + 1};
+    switch (p.eye) {
+      case EYE_OPEN: {
+        const int gx = (p.gazeX > 0.2f) ? 1 : ((p.gazeX < -0.2f) ? -1 : 0);
+        const int gy = (p.gazeY > 0.2f) ? 1 : ((p.gazeY < -0.2f) ? -1 : 0);
+        for (int e = 0; e < 2; e++) {
+          const int c0 = eyes[e];
+          clearRect16(fb, eyeTop, c0, 3, 3);
+          setPx16(fb, eyeTop + 1 + gy, c0 + 1 + gx, 1);
+        }
+        break;
+      }
+      case EYE_BLINK:
+      case EYE_SLEEPY:
+        for (int e = 0; e < 2; e++) clearRect16(fb, eyeTop + 2, eyes[e], 1, 3);
+        break;
+      case EYE_HAPPY:
+        for (int e = 0; e < 2; e++) clearRect16(fb, eyeTop, eyes[e], 1, 3);
+        break;
+      case EYE_WIDE:
+        for (int e = 0; e < 2; e++) clearRect16(fb, eyeTop - 1, eyes[e], 4, 3);
+        break;
+      default:
+        break;
+    }
+    if (p.mouth == MOUTH_SMILE) {
+      clearRect16(fb, eyeTop + 3, cxI - 1, 1, 2);
+    } else if (p.mouth == MOUTH_YAWN) {
+      clearRect16(fb, eyeTop + 3, cxI - 1, 2, 2);
+    }
+  }
+
+  for (uint8_t i = 0; i < p.particleCount && i < kMaxParticles; i++) {
+    const Particle &pt = p.particles[i];
+    const int r = iround(pt.y * 2.0f);
+    const int c = iround(pt.x * (16.0f / 12.0f));
+    if (pt.kind == FX_SPARK) {
+      setPx16(fb, r, c, 1);
+      if (pt.age > pt.life / 5 && pt.age < (pt.life * 4) / 5) {
+        setPx16(fb, r - 1, c, 1);
+        setPx16(fb, r + 1, c, 1);
+        setPx16(fb, r, c - 1, 1);
+        setPx16(fb, r, c + 1, 1);
+      }
+    } else if (pt.kind == FX_MOTE) {
+      if ((pt.age / 90) % 4 != 3) setPx16(fb, r, c, 1);
+    }
+  }
+}
+
 void packFrame(const uint8_t fb[kRows][kCols], uint8_t out[12]) {
   memset(out, 0, 12);
   for (int r = 0; r < kRows; r++) {

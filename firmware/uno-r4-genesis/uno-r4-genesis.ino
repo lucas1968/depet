@@ -18,8 +18,10 @@
 #include <ArduinoJson.h>
 
 #include "depet_config.h"
-#if DEPET_ENABLE_LCD
+#if DEPET_ENABLE_LCD || DEPET_ENABLE_MX16
 #include <Wire.h>
+#endif
+#if DEPET_ENABLE_LCD
 #include <new>
 #include <LiquidCrystal_I2C.h>
 #endif
@@ -119,6 +121,17 @@ char lcdLastLine2[17] = "";
 uint32_t lastLcdFaceAt = 0;
 uint32_t lastLcdStatusAt = 0;
 uint32_t lcdBannerUntil = 0;
+#endif
+
+#if DEPET_ENABLE_MX16
+bool mxOk = false;
+const uint8_t mxAddr[2] = {0x70, 0x71};
+uint8_t mxBuf[2][16];
+uint8_t mxSent[2][16];
+uint8_t mxMode = 0;
+bool mxSwap = false, mxFlipX = false, mxFlipY = false, mxBitRev = false;
+uint32_t lastMxAt = 0;
+uint32_t mxTestUntil = 0;
 #endif
 
 #if DEPET_ENABLE_AUDIO
@@ -650,6 +663,9 @@ void sendHello(uint32_t now) {
   caps.add("audio");
 #endif
   caps.add("rhythm_social");
+#if DEPET_ENABLE_MX16
+  if (mxOk) caps.add("mx16");
+#endif
 
   JsonObject s = doc["soul"].to<JsonObject>();
   s["seed"] = pet.seed16();
@@ -721,6 +737,13 @@ void sendState(uint32_t now, bool withFrame) {
     char hex[25];
     frameToHex(hex);
     doc["frame"] = hex;
+#if DEPET_ENABLE_MX16
+    if (mxOk) {
+      char h16[65];
+      frame16ToHex(h16);
+      doc["frame16"] = h16;
+    }
+#endif
   }
   sendDoc(doc);
 }
@@ -733,6 +756,13 @@ void sendFrame(uint32_t now) {
   char hex[25];
   frameToHex(hex);
   doc["fb"] = hex;
+#if DEPET_ENABLE_MX16
+  if (mxOk) {
+    char h16[65];
+    frame16ToHex(h16);
+    doc["fb16"] = h16;
+  }
+#endif
   sendDoc(doc);
 }
 
@@ -970,6 +1000,14 @@ void sendDiag(uint32_t now) {
 #if DEPET_ENABLE_LCD
   doc["lcd"] = lcdOk;
   doc["lcdAddr"] = lcdAddr;
+#endif
+#if DEPET_ENABLE_MX16
+  doc["mx16"] = mxOk;
+  doc["mxMode"] = mxMode;
+  doc["mxSwap"] = mxSwap;
+  doc["mxFlipX"] = mxFlipX;
+  doc["mxFlipY"] = mxFlipY;
+  doc["mxBitRev"] = mxBitRev;
 #endif
 #if DEPET_ENABLE_AUDIO
   doc["audio"] = true;
@@ -1215,6 +1253,36 @@ void handleCommand(char *line, uint32_t now) {
     lcdShowTest(now);
 #endif
     sendAck(cmd, now);
+    return;
+  }
+  if (strcmp(cmd, "mxtest") == 0) {
+#if DEPET_ENABLE_MX16
+    mxTestUntil = now + 4000u;
+#endif
+    sendAck(cmd, now);
+    return;
+  }
+  if (strcmp(cmd, "mxcfg") == 0) {
+#if DEPET_ENABLE_MX16
+    if (!doc["mode"].isNull()) mxMode = (uint8_t)(doc["mode"] | 0);
+    if (!doc["swap"].isNull()) mxSwap = doc["swap"] | false;
+    if (!doc["flipx"].isNull()) mxFlipX = doc["flipx"] | false;
+    if (!doc["flipy"].isNull()) mxFlipY = doc["flipy"] | false;
+    if (!doc["bitrev"].isNull()) mxBitRev = doc["bitrev"] | false;
+    mxSaveCfg();
+    JsonDocument o;
+    o["type"] = "ack";
+    o["cmd"] = "mxcfg";
+    o["t"] = now;
+    o["mode"] = mxMode;
+    o["swap"] = mxSwap;
+    o["flipx"] = mxFlipX;
+    o["flipy"] = mxFlipY;
+    o["bitrev"] = mxBitRev;
+    sendDoc(o);
+#else
+    sendError("no_mx16", now);
+#endif
     return;
   }
   if (strcmp(cmd, "telemetry") == 0) {
@@ -1563,6 +1631,144 @@ void audioTick(uint32_t now) {
 #endif
 
 // ---------------------------------------------------------------------------
+// Optional MAKEROBO 16x16 LED matrix (two HT16K33 chips: 0x70 + 0x71)
+// ---------------------------------------------------------------------------
+#if DEPET_ENABLE_MX16
+uint8_t mxFlags() {
+  return (uint8_t)((mxSwap ? 1 : 0) | (mxFlipX ? 2 : 0) | (mxFlipY ? 4 : 0) | (mxBitRev ? 8 : 0));
+}
+
+void mxSaveCfg() {
+  EEPROM.update(192, 'M');
+  EEPROM.update(193, 'X');
+  EEPROM.update(194, 1);
+  EEPROM.update(195, mxMode);
+  EEPROM.update(196, mxFlags());
+  EEPROM.update(197, (uint8_t)(0x5A ^ mxMode ^ mxFlags()));
+}
+
+void mxLoadCfg() {
+  if (EEPROM.read(192) == 'M' && EEPROM.read(193) == 'X' && EEPROM.read(194) == 1 &&
+      EEPROM.read(197) == (uint8_t)(0x5A ^ EEPROM.read(195) ^ EEPROM.read(196))) {
+    mxMode = EEPROM.read(195);
+    const uint8_t f = EEPROM.read(196);
+    mxSwap = (f & 1) != 0;
+    mxFlipX = (f & 2) != 0;
+    mxFlipY = (f & 4) != 0;
+    mxBitRev = (f & 8) != 0;
+  }
+}
+
+void packFrame16(const uint8_t fb16[16][16], uint8_t out[32]) {
+  memset(out, 0, 32);
+  for (int r = 0; r < 16; r++) {
+    for (int c = 0; c < 16; c++) {
+      if (!fb16[r][c]) continue;
+      const int i = r * 16 + c;
+      out[i >> 3] |= (uint8_t)(1u << (i & 7));
+    }
+  }
+}
+
+void frame16ToHex(char out[65]) {
+  static const char *hex = "0123456789abcdef";
+  uint8_t fb16[16][16];
+  Pose p;
+  pet.getPose(p);
+  renderFrame16(p, fb16);
+  uint8_t b[32];
+  packFrame16(fb16, b);
+  for (int i = 0; i < 32; i++) {
+    out[i * 2] = hex[(b[i] >> 4) & 0x0F];
+    out[i * 2 + 1] = hex[b[i] & 0x0F];
+  }
+  out[64] = '\0';
+}
+
+void mxPushFrame(const uint8_t fb16[16][16]) {
+  memset(mxBuf, 0, sizeof(mxBuf));
+  for (int r = 0; r < 16; r++) {
+    for (int c = 0; c < 16; c++) {
+      if (!fb16[r][c]) continue;
+      const int rr = mxFlipY ? (15 - r) : r;
+      const int cc = mxFlipX ? (15 - c) : c;
+      uint8_t chip, rowAddr, bit;
+      if (mxMode == 0) {
+        chip = (cc < 8) ? 0 : 1;
+        rowAddr = (uint8_t)rr;
+        bit = (uint8_t)(cc & 7);
+      } else {
+        chip = (rr < 8) ? 0 : 1;
+        rowAddr = (uint8_t)cc;
+        bit = (uint8_t)(rr & 7);
+      }
+      if (mxSwap) chip ^= 1;
+      if (mxBitRev) bit = (uint8_t)(7 - bit);
+      mxBuf[chip][rowAddr] |= (uint8_t)(1u << bit);
+    }
+  }
+  for (int ch = 0; ch < 2; ch++) {
+    if (memcmp(mxBuf[ch], mxSent[ch], 16) == 0) continue;
+    Wire.beginTransmission(mxAddr[ch]);
+    Wire.write(0x00);
+    for (int i = 0; i < 16; i++) Wire.write(mxBuf[ch][i]);
+    Wire.endTransmission();
+    memcpy(mxSent[ch], mxBuf[ch], 16);
+  }
+}
+
+void mxSetup() {
+  mxLoadCfg();
+  bool ok[2] = {false, false};
+  for (int i = 0; i < 2; i++) {
+    Wire.beginTransmission(mxAddr[i]);
+    ok[i] = (Wire.endTransmission() == 0);
+  }
+  mxOk = ok[0] && ok[1];
+  if (!mxOk) return;
+  for (int i = 0; i < 2; i++) {
+    Wire.beginTransmission(mxAddr[i]);
+    Wire.write(0x21);
+    Wire.endTransmission();
+    Wire.beginTransmission(mxAddr[i]);
+    Wire.write(0x81);
+    Wire.endTransmission();
+    Wire.beginTransmission(mxAddr[i]);
+    Wire.write(0xE4);
+    Wire.endTransmission();
+    Wire.beginTransmission(mxAddr[i]);
+    Wire.write(0x00);
+    for (int k = 0; k < 16; k++) Wire.write(0x00);
+    Wire.endTransmission();
+  }
+  memset(mxSent, 0, sizeof(mxSent));
+}
+
+void mxTick(uint32_t now) {
+  if (!mxOk) return;
+  if (now - lastMxAt < 45u) return;
+  lastMxAt = now;
+  if (!reached(now, mxTestUntil)) {
+    uint8_t t[16][16];
+    memset(t, 0, sizeof(t));
+    for (int i = 0; i < 16; i++) {
+      t[0][i] = 1;
+      t[i][0] = 1;
+    }
+    for (int r = 1; r <= 5; r++)
+      for (int c = 1; c <= 5; c++) t[r][c] = 1;
+    mxPushFrame(t);
+    return;
+  }
+  Pose p;
+  pet.getPose(p);
+  uint8_t f16[16][16];
+  renderFrame16(p, f16);
+  mxPushFrame(f16);
+}
+#endif
+
+// ---------------------------------------------------------------------------
 // Setup / loop
 // ---------------------------------------------------------------------------
 void setup() {
@@ -1607,6 +1813,9 @@ void setup() {
 #endif
 #if DEPET_ENABLE_LCD
   lcdSetup();
+#endif
+#if DEPET_ENABLE_MX16
+  mxSetup();
 #endif
 
   // seed from floating-pin noise so every boot has slightly different character
@@ -1717,6 +1926,9 @@ void loop() {
 #endif
   replayTick(now);
   rhythmTick(now);
+#if DEPET_ENABLE_MX16
+  mxTick(now);
+#endif
 
   if (now - lastTelemetryAt >= telemetryMs) {
     lastTelemetryAt = now;

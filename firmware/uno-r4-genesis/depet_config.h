@@ -32,6 +32,8 @@
 // Optional generative ambient audio on a passive buzzer / speaker (PWM tone pin).
 #define DEPET_ENABLE_AUDIO 1
 #define DEPET_AUDIO_PIN 3
+// Optional MAKEROBO I2C 16x16 LED matrix (two HT16K33: 0x70 + 0x71) on SDA=A4, SCL=A5.
+#define DEPET_ENABLE_MX16 1
 
 // ---- calibration -----------------------------------------------------------
 #define DEPET_TOUCH_THRESHOLD 500

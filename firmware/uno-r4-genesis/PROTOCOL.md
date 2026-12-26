@@ -180,6 +180,8 @@ These are the agreed shapes for the next stages; the host may already listen for
 | `consent` | `social` bool | social consent (EEPROM addr 24); off → rhythms get `decline` |
 | `clock` | `epoch` unix sec, optional `test_gap_sec` | wall-clock sync; gap ≥ 6 h → gentle `welcome` (tier 1 if ≥ 3 days), LCD `WELCOME BACK`, welcome motif; never a penalty |
 | `lcdtest` | – | show `DEPET HOTARU / LCD 0x27 TEST` for 2.6 s |
+| `mxtest` | – | show a corner test pattern on the 16×16 LED matrix (top row + left col + 5×5 corner block) for 4 s |
+| `mxcfg` | `mode` 0/1, `swap`, `flipx`, `flipy`, `bitrev` (any subset, bools) | adjust the two-HT16K33 16×16 mapping; persisted to EEPROM (192..197); `ack` echoes the full config |
 | `forget` | – | clears bond, journal, rhythm memories, writes EEPROM (already exported ERC-8350 commitments are unaffected) |
 
 ### Messages added
@@ -188,7 +190,8 @@ These are the agreed shapes for the next stages; the host may already listen for
 - `replay` `{index,total,kind,side,ageSec}` … `{done:true,total}`.
 - `social` `{gesture:"heard|echo|recognized|decline", intervals:[..], length, familiar, delayMs?, peer?, consent}`.
 - `event` name `welcome` `{gapSec, tier, daysTogether, action, emotion, mood, intimacy}` (the engine's internal `OUT_WELCOME` is folded into this single event).
-- `diag` now also reports: `lcd`, `lcdAddr`, `audio`, `audioPlaying`, `audioFreq`, `audioMicPeak`, `audioPending`, `soundRawA1`, `knockBase`, `knockLast`, `distanceLastCm`, `journal`, `lifeSec`, `replayActive`, `consent`, `rhythmMem`, `clockSynced`, `daysTogether`, `lastSeenEpoch`.
+- `diag` now also reports: `lcd`, `lcdAddr`, `mx16`, `mxMode`, `mxSwap`, `mxFlipX`, `mxFlipY`, `mxBitRev`, `audio`, `audioPlaying`, `audioFreq`, `audioMicPeak`, `audioPending`, `soundRawA1`, `knockBase`, `knockLast`, `distanceLastCm`, `journal`, `lifeSec`, `replayActive`, `consent`, `rhythmMem`, `clockSynced`, `daysTogether`, `lastSeenEpoch`.
+- When the 16×16 matrix is present, `state` with `telemetry.frames=true` also carries `frame16` (64 hex chars, 16×16 bits row-major) and `frame` replies carry `fb16`. `host/depet_bridge.py --frames` decodes the 16×16 frame as ASCII automatically.
 
 ### EEPROM map (UNO R4 WiFi, 8 KB emulated)
 
@@ -202,10 +205,11 @@ These are the agreed shapes for the next stages; the host may already listen for
 | 160..183 | 24 | rhythm memory: `"RH"`, ver 1, count, 2 × (len, fam, 4 × u16 intervals) |
 | 184..187 | 4 | `firstMetEpoch` (u32, host clock) |
 | 188..191 | 4 | `lastSeenEpoch` (u32, host clock) |
+| 192..197 | 6 | 16×16 matrix mapping: `"MX"`, ver 1, `mode`, flags (swap/flipx/flipy/bitrev), checksum |
 
 ### Caps (v0.1.0)
 
-`led_matrix, lcd1602, love_touch, side_touch, light, sound, motion, distance, audio, rhythm_social`
+`led_matrix, [lcd1602], love_touch, side_touch, light, sound, motion, distance, audio, rhythm_social, [mx16]`
 
 ### Host tools
 
@@ -213,3 +217,4 @@ These are the agreed shapes for the next stages; the host may already listen for
 - `host/depet_memory.py` — local private memory → ERC-8350 commitments (see `docs/hardware/ERC-8350-MEMORY.md`).
 - `host/depet_llm.py` — local-LLM inner voice bridge (`echo` / `ollama` / `openai`-compatible); logs to `memory/inner_voice.jsonl`.
 - `host/verify_hardware.py` — scripted real-hardware regression (`experiments/hardware-001*`).
+- `host/depet_peer.py` — rhythm social peer: `--virtual` repeated encounters (new rhythm → hears → half-beat-late echo → revisit → recognized) or `--port-b` two-board relay with consent/decline handling.
