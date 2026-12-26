@@ -62,4 +62,6 @@ Start with a moment you care about. A material sample, a drawing, a sound study,
 
 The [browser study](docs/REPLAY.md) simulates encounters on a single device. It is one interpretation of DEPET. Its technical choices, study plans and issues belong to that experiment. The images above are industrial design concepts.
 
+First physical prototype: **[Hotaru on an Arduino UNO R4 WiFi](firmware/uno-r4-genesis/README.md)** · [hardware, wiring and test guide (zh)](docs/hardware/index.html) · [memory commitments (ERC-8350)](docs/hardware/ERC-8350-MEMORY.md)
+
 </details>

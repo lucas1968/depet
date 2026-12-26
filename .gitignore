@@ -13,3 +13,14 @@ DEPET-T*.json
 *.keystore
 *.jks
 local.properties
+# toolchain / local build artifacts
+.arduino15/
+arduino-user/
+.tools/
+.tmp/
+__pycache__/
+*.pyc
+host/sim/*.exe
+host/sim/*.pdb
+# private local memory (ERC-8350 witnesses, inner voice log)
+memory/
