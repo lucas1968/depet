@@ -45,3 +45,8 @@
 #define DEPET_KNOCK_THRESHOLD 120
 // 0 = tilt switch (active LOW), 1 = PIR module (active HIGH).
 #define DEPET_MOTION_IS_PIR 1
+
+#define DEPET_NIGHT_START_HOUR 22
+#define DEPET_NIGHT_END_HOUR 7
+#define DEPET_MX_BRIGHT_DAY 4
+#define DEPET_MX_BRIGHT_NIGHT 2

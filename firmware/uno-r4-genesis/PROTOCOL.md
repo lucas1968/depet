@@ -93,6 +93,9 @@ Example lines:
 
 `name`: `action | happy | startle | touch_down | touch_up | notice | invite | answered | shy | snuggle | wake | sleep | dream | yawn | remember | forget`
 (`action` events carry `"action":"<new action>"` instead of `side/strength`).
+`dream` events carry `"dream":"<name>"` and `side` = dream id (`0 fireflies`, `1 warm-touch`, `2 peer-rhythm`,
+`3 far-edge`, `4 nap-corner`); at most 3 meaningful dreams per sleep episode (22–42 s after falling asleep, then
+every 2.5–6 min); visual dream twitches in between are not emitted.
 
 ### `frame`
 
@@ -178,7 +181,7 @@ These are the agreed shapes for the next stages; the host may already listen for
 | `replay` | `count` 1..6 | replay newest journal entries (2.6 s each): `replay` messages, re-enacts look/remember + audio motif, LCD shows `REPLAY i/n` |
 | `rhythm` | `intervals` [ms] × 1..4, `strength`, `peer` | feed a knock rhythm: emits `social` (`heard` → `echo` → maybe `recognized`), learns / echoes it half a beat late |
 | `consent` | `social` bool | social consent (EEPROM addr 24); off → rhythms get `decline` |
-| `clock` | `epoch` unix sec, optional `test_gap_sec` | wall-clock sync; gap ≥ 6 h → gentle `welcome` (tier 1 if ≥ 3 days), LCD `WELCOME BACK`, welcome motif; never a penalty |
+| `clock` | `epoch` unix sec, optional `test_gap_sec`, optional `hour` 0..23 (host local hour → night auto-dim), optional `minute` | wall-clock sync; gap ≥ 6 h → gentle `welcome` (tier 1 if ≥ 3 days), LCD `WELCOME BACK`, welcome motif; never a penalty |
 | `lcdtest` | – | show `DEPET HOTARU / LCD 0x27 TEST` for 2.6 s |
 | `mxtest` | – | show a corner test pattern on the 16×16 LED matrix (top row + left col + 5×5 corner block) for 4 s |
 | `mxcfg` | `mode` 0/1, `swap`, `flipx`, `flipy`, `bitrev` (any subset, bools) | adjust the two-HT16K33 16×16 mapping; persisted to EEPROM (192..197); `ack` echoes the full config |
@@ -186,11 +189,13 @@ These are the agreed shapes for the next stages; the host may already listen for
 
 ### Messages added
 
-- `diary` `{lifeSec, daysTogether, total, entries:[{kind,side,strength,ageSec}], counts}` — journal kinds include `rhythm`, `welcome`, `happy`, `shy`, `invite`, `answered`, `startle`, `sleep`, `wake`, `yawn`, `snuggle`, `remember`.
+- `diary` `{lifeSec, daysTogether, total, entries:[{kind,side,strength,ageSec}], counts}` — journal kinds include `rhythm`, `welcome`, `happy`, `shy`, `invite`, `answered`, `startle`, `sleep`, `wake`, `yawn`, `snuggle`, `remember`, `dream` (its `side` is the dream id 0..4).
 - `replay` `{index,total,kind,side,ageSec}` … `{done:true,total}`.
 - `social` `{gesture:"heard|echo|recognized|decline", intervals:[..], length, familiar, delayMs?, peer?, consent}`.
 - `event` name `welcome` `{gapSec, tier, daysTogether, action, emotion, mood, intimacy}` (the engine's internal `OUT_WELCOME` is folded into this single event).
-- `diag` now also reports: `lcd`, `lcdAddr`, `mx16`, `mxMode`, `mxSwap`, `mxFlipX`, `mxFlipY`, `mxBitRev`, `audio`, `audioPlaying`, `audioFreq`, `audioMicPeak`, `audioPending`, `soundRawA1`, `knockBase`, `knockLast`, `distanceLastCm`, `journal`, `lifeSec`, `replayActive`, `consent`, `rhythmMem`, `favSide`, `napX`, `clockSynced`, `daysTogether`, `lastSeenEpoch`.
+- `diag` now also reports: `lcd`, `lcdAddr`, `mx16`, `mxMode`, `mxSwap`, `mxFlipX`, `mxFlipY`, `mxBitRev`, `audio`, `audioPlaying`, `audioFreq`, `audioMicPeak`, `audioPending`, `soundRawA1`, `knockBase`, `knockLast`, `distanceLastCm`, `journal`, `lifeSec`, `replayActive`, `consent`, `rhythmMem`, `favSide`, `napX`, `dreams`, `hour`, `night`, `clockSynced`, `daysTogether`, `lastSeenEpoch`.
+- **Dream diary**: meaningful dreams are emitted as `dream` events (at most 3 per sleep episode, only in deep sleep) and written to the journal as kind `dream` with `side` = dream id; dream content is drawn from the creature's own life — `fireflies`, `warm-touch` (if it has a favourite side), `peer-rhythm` (if recent episodes include a knock/rhythm), `far-edge`, `nap-corner` (if it has its own corner). `diag.dreams` = number of dream entries currently in the journal.
+- **Night auto-dim**: the host sends its local `hour` with `clock`. During `hour >= DEPET_NIGHT_START_HOUR (22)` or `hour < DEPET_NIGHT_END_HOUR (7)` the 16×16 matrix dims from brightness 4 to 2 (HT16K33 `0xE0|level`) and the buzzer runs at 1/32 duty instead of 1/16 (same pitch, quieter). `diag.hour` / `diag.night` show the current state; `hour` is RAM only (host resends on connect).
 - **Habits (a life of its own)**: `favSide` is derived from the journal (the touch side with the most `remember` entries: `left` / `heart` / `right`, else `none`) — it biases idle gaze toward that side and gives a slightly warmer mood/intimacy when petted there. `napX` is its own sleeping corner (3.5..7.5), picked once from the soul seed and persisted; in `ACT_SLEEP` it drifts to `napX` instead of the centre.
 - When the 16×16 matrix is present, `state` with `telemetry.frames=true` also carries `frame16` (64 hex chars, 16×16 bits row-major) and `frame` replies carry `fb16`. `host/depet_bridge.py --frames` decodes the 16×16 frame as ASCII automatically.
 
@@ -215,7 +220,7 @@ These are the agreed shapes for the next stages; the host may already listen for
 
 ### Host tools
 
-- `host/depet_bridge.py` — monitor / REPL / one-shot send / ASCII frame decode / JSONL log; auto-sends `clock` on connect.
+- `host/depet_bridge.py` — monitor / REPL / one-shot send / ASCII frame decode / pretty `diary` (dream names) / JSONL log; auto-sends `clock` with local `hour` on connect; REPL `hour <0..23>` fakes the local hour for testing night mode.
 - `host/depet_memory.py` — local private memory → ERC-8350 commitments (see `docs/hardware/ERC-8350-MEMORY.md`).
 - `host/depet_llm.py` — local-LLM inner voice bridge (`echo` / `ollama` / `openai`-compatible); logs to `memory/inner_voice.jsonl`.
 - `host/verify_hardware.py` — scripted real-hardware regression (`experiments/hardware-001*`).

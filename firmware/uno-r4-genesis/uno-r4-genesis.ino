@@ -132,7 +132,15 @@ uint8_t mxMode = 0;
 bool mxSwap = false, mxFlipX = false, mxFlipY = false, mxBitRev = false;
 uint32_t lastMxAt = 0;
 uint32_t mxTestUntil = 0;
+uint8_t mxBright = 0;
 #endif
+
+int8_t localHour = -1;
+bool nightMode = false;
+
+bool isNightNow() {
+  return localHour >= 0 && (localHour >= DEPET_NIGHT_START_HOUR || localHour < DEPET_NIGHT_END_HOUR);
+}
 
 #if DEPET_ENABLE_AUDIO
 AudioEngine audio;
@@ -158,15 +166,16 @@ class SoftTone {
       return;
     }
     _step = 0;
+    const float mult = nightMode ? 32.0f : 16.0f;
     if (!_timer.is_opened()) {
       uint8_t type = 0;
       const int8_t ch = FspTimer::get_available_timer(type);
       if (ch < 0) return;
-      _timer.begin(TIMER_MODE_PERIODIC, type, ch, (float)freq * 16.0f, 50.0f, &SoftTone::isr, this);
+      _timer.begin(TIMER_MODE_PERIODIC, type, ch, (float)freq * mult, 50.0f, &SoftTone::isr, this);
       _timer.setup_overflow_irq();
       _timer.open();
     } else {
-      _timer.set_frequency((float)freq * 16.0f);
+      _timer.set_frequency((float)freq * mult);
     }
     _timer.start();
   }
@@ -179,7 +188,8 @@ class SoftTone {
   static void isr(timer_callback_args_t *arg) {
     SoftTone *self = (SoftTone *)arg->p_context;
     if (!self) return;
-    self->_step = (uint8_t)((self->_step + 1) & 15);
+    const uint8_t mask = nightMode ? 31 : 15;
+    self->_step = (uint8_t)((self->_step + 1) & mask);
     digitalWrite(self->_pin, self->_step == 0 ? HIGH : LOW);
   }
   FspTimer _timer;
@@ -247,7 +257,7 @@ static const uint8_t kJMax = 16;
 enum JournalKind : uint8_t {
   J_REMEMBER = 1, J_HAPPY, J_SHY, J_KNOCK, J_SHADOW, J_BRIGHT, J_MOTION, J_NEAR,
   J_STARTLE, J_INVITE, J_ANSWERED, J_SLEEP, J_WAKE, J_YAWN, J_RHYTHM, J_PEER,
-  J_SNUGGLE, J_FORGET, J_WELCOME
+  J_SNUGGLE, J_FORGET, J_WELCOME, J_DREAM
 };
 
 JEntry jCache[kJMax];
@@ -288,6 +298,18 @@ const char *journalName(uint8_t k) {
     case J_SNUGGLE: return "snuggle";
     case J_FORGET: return "forget";
     case J_WELCOME: return "welcome";
+    case J_DREAM: return "dream";
+    default: return "?";
+  }
+}
+
+const char *dreamName(int8_t id) {
+  switch (id) {
+    case 0: return "fireflies";
+    case 1: return "warm-touch";
+    case 2: return "peer-rhythm";
+    case 3: return "far-edge";
+    case 4: return "nap-corner";
     default: return "?";
   }
 }
@@ -408,6 +430,7 @@ uint8_t journalKindForEvent(uint8_t outKind) {
     case OUT_YAWN: return J_YAWN;
     case OUT_SNUGGLE: return J_SNUGGLE;
     case OUT_WELCOME: return J_WELCOME;
+    case OUT_DREAM: return J_DREAM;
     default: return 0;
   }
 }
@@ -808,6 +831,7 @@ void sendEvent(const OutEvent &ev, uint32_t now) {
   } else {
     doc["side"] = ev.side;
     doc["strength"] = r2(ev.strength / 255.0f);
+    if (ev.kind == OUT_DREAM) doc["dream"] = dreamName(ev.side);
   }
   Snapshot s;
   pet.snapshot(s);
@@ -1055,6 +1079,16 @@ void sendDiag(uint32_t now) {
   doc["rhythmMem"] = rhMemCount;
   doc["favSide"] = (favSide == 99) ? "none" : (favSide < 0 ? "left" : (favSide > 0 ? "right" : "heart"));
   doc["napX"] = r2(napX);
+  {
+    uint16_t dc = 0;
+    const uint16_t n = (jCount < kJMax) ? jCount : (uint16_t)kJMax;
+    for (uint16_t i = 0; i < n; i++) {
+      if (jCache[i].kind == J_DREAM) dc++;
+    }
+    doc["dreams"] = dc;
+  }
+  doc["hour"] = localHour;
+  doc["night"] = nightMode;
   doc["clockSynced"] = clockSynced;
   doc["daysTogether"] = daysTogetherNow();
   doc["lastSeenEpoch"] = lastSeenEpoch;
@@ -1394,6 +1428,11 @@ void handleCommand(char *line, uint32_t now) {
   if (strcmp(cmd, "clock") == 0) {
     const long epoch = doc["epoch"] | 0L;
     const long forced = doc["test_gap_sec"] | 0L;
+    if (!doc["hour"].isNull()) {
+      const long h = doc["hour"] | -1L;
+      localHour = (h >= 0 && h <= 23) ? (int8_t)h : -1;
+      nightMode = isNightNow();
+    }
     if (epoch > 1600000000L) syncClock((uint32_t)epoch, forced > 0 ? (uint32_t)forced : 0u, now);
     sendAck(cmd, now);
     return;
@@ -1751,6 +1790,16 @@ void mxPushFrame(const uint8_t fb16[16][16]) {
   }
 }
 
+void mxSetBrightness(uint8_t level) {
+  level &= 0x0F;
+  for (int i = 0; i < 2; i++) {
+    Wire.beginTransmission(mxAddr[i]);
+    Wire.write((uint8_t)(0xE0 | level));
+    Wire.endTransmission();
+  }
+  mxBright = level;
+}
+
 void mxSetup() {
   mxLoadCfg();
   bool ok[2] = {false, false};
@@ -1768,18 +1817,18 @@ void mxSetup() {
     Wire.write(0x81);
     Wire.endTransmission();
     Wire.beginTransmission(mxAddr[i]);
-    Wire.write(0xE4);
-    Wire.endTransmission();
-    Wire.beginTransmission(mxAddr[i]);
     Wire.write(0x00);
     for (int k = 0; k < 16; k++) Wire.write(0x00);
     Wire.endTransmission();
   }
+  mxSetBrightness(DEPET_MX_BRIGHT_DAY);
   memset(mxSent, 0, sizeof(mxSent));
 }
 
 void mxTick(uint32_t now) {
   if (!mxOk) return;
+  const uint8_t want = nightMode ? DEPET_MX_BRIGHT_NIGHT : DEPET_MX_BRIGHT_DAY;
+  if (mxBright != want) mxSetBrightness(want);
   if (now - lastMxAt < 45u) return;
   lastMxAt = now;
   if (!reached(now, mxTestUntil)) {
@@ -1913,6 +1962,7 @@ void setup() {
 
 void loop() {
   uint32_t now = millis();
+  nightMode = isNightNow();
 
   {
     const uint32_t d = now - lastLifeTickAt;

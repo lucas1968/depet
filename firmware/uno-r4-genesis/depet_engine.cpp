@@ -123,6 +123,8 @@ void Engine::begin(uint32_t seed, uint32_t nowMs) {
   _nextMoteAt = 0;
   _nextDreamAt = 0;
   _dreamTwitchUntil = 0;
+  _nextDreamNoteAt = 0;
+  _dreamNotes = 0;
   _trembleUntil = 0;
   _nextJitterAt = 0;
   _jitterX = 0;
@@ -315,6 +317,21 @@ void Engine::pickIdleGaze() {
   _nextGazeAt = _now + base;
 }
 
+uint8_t Engine::pickDream() {
+  uint8_t cand[5];
+  uint8_t n = 0;
+  cand[n++] = 0;
+  if (_favSide != 99) cand[n++] = 1;
+  bool rhythm = false;
+  for (uint8_t i = 0; i < _epCount && i < kMaxEpisodes; i++) {
+    if (_episodes[i].kind == EP_KNOCK) rhythm = true;
+  }
+  if (rhythm) cand[n++] = 2;
+  cand[n++] = 3;
+  if (absf(_napX - 5.5f) > 0.6f) cand[n++] = 4;
+  return cand[nextRand() % n];
+}
+
 void Engine::pickLookGaze() {
   static const float dirs[8][2] = {
       {-1.0f, 0.0f}, {1.0f, 0.0f}, {0.0f, -0.8f}, {-1.0f, -0.35f},
@@ -449,6 +466,8 @@ void Engine::enterAction(Action a) {
       _sleeps++;
       _sleepDepth = 0.0f;
       _nextDreamAt = _now + (uint32_t)rndRange(7000.0f, 18000.0f);
+      _nextDreamNoteAt = _now + (uint32_t)rndRange(22000.0f, 42000.0f);
+      _dreamNotes = 0;
       _nextMoteAt = _now + 500;
       _pendingRemember = false;
       _afterHappyRemember = false;
@@ -828,7 +847,6 @@ void Engine::soundEvent(float strength, int8_t side, uint32_t nowMs) {
     } else if (strength > 0.22f) {
       _dreamTwitchUntil = nowMs + 260;
       _sleepDepth = maxf(0.0f, _sleepDepth - 0.15f);
-      pushEvent(OUT_DREAM, side, quant(strength));
     }
     return;
   }
@@ -1264,7 +1282,12 @@ void Engine::update(uint32_t nowMs) {
     if (reached(nowMs, _nextDreamAt)) {
       _dreamTwitchUntil = nowMs + (uint32_t)rndRange(200.0f, 320.0f);
       _nextDreamAt = nowMs + (uint32_t)rndRange(8000.0f, 20000.0f);
-      pushEvent(OUT_DREAM, 0, 40);
+    }
+    if (_dreamNotes < 3 && _sleepDepth > 0.45f && reached(nowMs, _nextDreamNoteAt)) {
+      _dreamNotes++;
+      _nextDreamNoteAt = nowMs + (uint32_t)rndRange(150000.0f, 360000.0f);
+      _dreamTwitchUntil = nowMs + (uint32_t)rndRange(220.0f, 340.0f);
+      pushEvent(OUT_DREAM, (int8_t)pickDream(), quant(0.35f + 0.65f * _sleepDepth));
     }
     if (_energy >= kSleepNeed) {
       _pendingRemember = false;

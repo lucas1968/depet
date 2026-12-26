@@ -85,6 +85,7 @@ class Engine {
   void scheduleBlink();
   void pickIdleGaze();
   void pickLookGaze();
+  uint8_t pickDream();
   void spawnSpark();
   void spawnMote();
   void startSimTouch(uint8_t src, float strength, uint32_t holdMs, uint32_t nowMs);
@@ -154,6 +155,8 @@ class Engine {
   uint32_t _hopStartAt, _hopEndAt, _nextHopAt;
   uint8_t _hopHeight;
   uint32_t _nextSparkAt, _nextMoteAt, _nextDreamAt, _dreamTwitchUntil;
+  uint32_t _nextDreamNoteAt;
+  uint8_t _dreamNotes;
   uint32_t _trembleUntil, _nextJitterAt;
   int8_t _jitterX;
 

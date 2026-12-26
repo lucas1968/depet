@@ -136,6 +136,8 @@ See [PROTOCOL.md](PROTOCOL.md). JSON Lines at 115200 baud: `hello`, `state`, `ev
 - **Memory**: 16-entry EEPROM journal + `lifeSec`, `diary` / `replay` / `forget`; 2 rhythm memories (hash of intervals only, no time/place/identity); soul = bond + 4 traits + seed16.
 - **Social**: knock rhythm learning → half-beat-late echo → `recognized` on revisit (persists across reboot), `consent` switch, `decline` when off; quiet when asleep.
 - **No-pressure companionship**: host `clock` sync + `lastSeenEpoch`; gap ≥ 6 h → gentle `welcome` (tier 1 ≥ 3 days) with soft motif + LCD message; never punishes absence.
+- **Dream diary**: in deep sleep the creature has up to 3 meaningful dreams per sleep episode (22–42 s after dozing off, then every 2.5–6 min): `fireflies`, `warm-touch` (favourite side), `peer-rhythm` (recent knock/rhythm episodes), `far-edge`, `nap-corner` (its own corner). Each is a `dream` event (`dream` name + id) and a journal entry of kind `dream`; `diary` lists them (`depet_bridge` prints the dream name).
+- **Night auto-dim**: the host sends its local `hour` with `clock`; between 22:00 and 07:00 the 16×16 matrix dims (brightness 4 → 2) and the buzzer drops to 1/32 duty (same pitch, quieter). `diag.night` / `diag.hour` show the state; `hour <0..23>` in the REPL simulates it.
 - **Host tools**:
   - `host/depet_bridge.py` — monitor / REPL / frame ASCII / JSONL log (auto clock sync)
   - `host/depet_memory.py` — ERC-8350 `ExperienceDelta` commitments + `verify` / `export` / `forget` (see `docs/hardware/ERC-8350-MEMORY.md`)

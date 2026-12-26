@@ -49,6 +49,9 @@ def find_arduino_port():
     return None
 
 
+DREAM_NAMES = {0: "fireflies", 1: "warm-touch", 2: "peer-rhythm", 3: "far-edge", 4: "nap-corner"}
+
+
 def decode_frame(hexstr):
     if not hexstr or len(hexstr) < 24:
         return None
@@ -110,7 +113,8 @@ class Bridge:
         self.ser.reset_input_buffer()
         if self.log_path:
             self.log_fp = open(self.log_path, "a", encoding="utf-8")
-        self.send({"cmd": "clock", "epoch": int(time.time())})
+        lt = time.localtime()
+        self.send({"cmd": "clock", "epoch": int(time.time()), "hour": lt.tm_hour, "minute": lt.tm_min})
 
     def close(self):
         self._stop.set()
@@ -159,6 +163,23 @@ class Bridge:
         self._say("\n".join(lines))
 
     @staticmethod
+    @staticmethod
+    def _fmt_diary(o):
+        c = o.get("counts") or {}
+        lines = [
+            f"DIARY life={o.get('lifeSec')}s days={o.get('daysTogether')} total={o.get('total')} "
+            f"touches={c.get('touches')} pets={c.get('pets')} sleeps={c.get('sleeps')}"
+        ]
+        for e in o.get("entries", []):
+            kind = e.get("kind", "?")
+            if kind == "dream":
+                extra = f" dream={DREAM_NAMES.get(int(e.get('side', -1)), '?')}"
+            else:
+                extra = f" side={e.get('side')}"
+            lines.append(f"  -{int(e.get('ageSec', 0)):>6}s  {kind:<9}{extra}  strength={e.get('strength', 0):.2f}")
+        return "\n".join(lines)
+
+    @staticmethod
     def _fmt_state(o):
         mem = o.get("memory") or []
         mem_s = " ".join(f"{m.get('kind')}/{m.get('ageMs', 0) // 1000}s" for m in mem[:3])
@@ -205,6 +226,9 @@ class Bridge:
                 name = obj.get("name", "?")
                 if name == "action":
                     self._say(f"  EVENT action -> {obj.get('action')}  ({obj.get('emotion')}, E={obj.get('energy', 0):.2f} M={obj.get('mood', 0):.2f})")
+                elif name == "dream":
+                    self._say(f"  EVENT dream       dream={obj.get('dream', obj.get('side', '-'))} strength={obj.get('strength', '-')} "
+                              f"-> {obj.get('action')} ({obj.get('emotion')}, E={obj.get('energy', 0):.2f} M={obj.get('mood', 0):.2f})")
                 else:
                     self._say(f"  EVENT {name:<11} side={obj.get('side', '-')} strength={obj.get('strength', '-')} "
                               f"-> {obj.get('action')} ({obj.get('emotion')}, E={obj.get('energy', 0):.2f} M={obj.get('mood', 0):.2f} I={obj.get('intimacy', 0):.2f})")
@@ -213,6 +237,9 @@ class Bridge:
             self._say(f"HELLO fw={obj.get('fw')} name={obj.get('name')} board={obj.get('board')} "
                       f"matrix={obj.get('matrix')} loveTouch={obj.get('loveTouch')} caps={obj.get('caps')} "
                       f"soul={obj.get('soul')}")
+        elif t == "diary":
+            self.stats["other"] += 1
+            self._say(self._fmt_diary(obj))
         elif t in ("ack", "pong", "error", "diag"):
             self.stats["other"] += 1
             self._say(f"{t.upper()} {json.dumps({k: v for k, v in obj.items() if k != 'type'}, ensure_ascii=False)}")
@@ -303,6 +330,8 @@ def repl_to_json(text):
         return {"cmd": "diag"}, None
     if cmd == "diary":
         return {"cmd": "diary"}, None
+    if cmd == "hour":
+        return {"cmd": "clock", "epoch": int(time.time()), "hour": int(num(0, time.localtime().tm_hour))}, None
     if cmd == "replay":
         return {"cmd": "replay", "count": int(num(0, 3))}, None
     if cmd == "lcdtest":
@@ -370,7 +399,8 @@ HELP = """commands:
   motion [strength=0.65]                simulate a tilt / PIR event
   distance <cm>                         simulate an ultrasonic distance reading
   nap | wake | forget                   sleep now / wake up / erase bond (EEPROM)
-  state | frame | diag | hello | telemetry <ms> [frames on|off]
+  state | frame | diag | diary | hello | telemetry <ms> [frames on|off]
+  hour <0..23>                          pretend it is that local hour (night auto-dim 22:00–07:00)
   set energy=0.2 mood=0.8 curiosity=0.5 intimacy=0.3 | mood <delta>
   raw {"cmd":"..."}                     send raw JSON line
   quit | exit"""
