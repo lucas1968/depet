@@ -61,6 +61,12 @@ class Engine {
   uint16_t seed16() const { return _seed16; }
   void adoptSoul(uint16_t seed16, float intimacy, float tC, float tShy, float tAff, float tEn);
 
+  // ---- habits (a life of its own: favourite side + nap corner) ----
+  void setHabits(int8_t favSide, float napX);  // favSide: -1 left, 0 heart, +1 right, 99 none
+  int8_t favSide() const { return _favSide; }
+  float napX() const { return _napX; }
+  float posX() const { return _x; }
+
   // diagnostics
   float breathPeriod() const;
 
@@ -118,6 +124,8 @@ class Engine {
   // ---- movement ----
   float _x, _targetX, _moveSpeed;
   int8_t _moveDir;
+  int8_t _favSide;
+  float _napX;
 
   // ---- touch ----
   bool _touchDown[3];

@@ -80,6 +80,9 @@ Enable one sensor at a time, reflash, and tell the bridge what you see. Calibrat
 - **Sleep**: `nap` or low energy → yawn → curled sleep; a tap gives a sleepy snuggle, a longer hold or second tap wakes it;
   strong knock/motion/bright light can wake it too.
 - **Soul**: intimacy + temperament + seed16 persisted in EEPROM, restored at boot (`hello.soul.persisted=true`).
+- **Habits**: `favSide` — the touch side it has most `remember` entries for (left / heart / right); it glances that way
+  while idle and enjoys being petted there a little more. `napX` — its own nap corner (3.5..7.5), chosen once from the
+  soul seed, persisted, and used as the target every time it falls asleep (see `diag.favSide` / `diag.napX`).
 
 ## Host tools
 
@@ -96,6 +99,14 @@ python E:\depet\host\depet_bridge.py --port COM3 --send pet --send "knock 0.85" 
 
 # full scripted real-hardware verification (writes experiments/hardware-001.*)
 python E:\depet\host\verify_hardware.py --port COM3
+
+# real local inner voice: a tiny Qwen2.5-0.5B-Instruct Q4_K_M GGUF (491 MB) loaded into Ollama
+#   ollama create depet-mini -f E:\depet\.tmp\Modelfile     (FROM E:\depet\.tools\models\qwen2.5-0.5b-instruct-q4_k_m.gguf)
+python E:\depet\host\depet_llm.py --port COM3 --provider ollama --model depet-mini --interval 20
+
+# rhythm social peer: virtual repeated encounters, or two-board relay
+python E:\depet\host\depet_peer.py --port COM3 --virtual --visits 4 --gap 2
+python E:\depet\host\depet_peer.py --port COM3 --port-b COM4
 ```
 
 ## Desktop simulator (same engine, no board needed)

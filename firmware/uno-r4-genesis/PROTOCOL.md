@@ -190,7 +190,8 @@ These are the agreed shapes for the next stages; the host may already listen for
 - `replay` `{index,total,kind,side,ageSec}` … `{done:true,total}`.
 - `social` `{gesture:"heard|echo|recognized|decline", intervals:[..], length, familiar, delayMs?, peer?, consent}`.
 - `event` name `welcome` `{gapSec, tier, daysTogether, action, emotion, mood, intimacy}` (the engine's internal `OUT_WELCOME` is folded into this single event).
-- `diag` now also reports: `lcd`, `lcdAddr`, `mx16`, `mxMode`, `mxSwap`, `mxFlipX`, `mxFlipY`, `mxBitRev`, `audio`, `audioPlaying`, `audioFreq`, `audioMicPeak`, `audioPending`, `soundRawA1`, `knockBase`, `knockLast`, `distanceLastCm`, `journal`, `lifeSec`, `replayActive`, `consent`, `rhythmMem`, `clockSynced`, `daysTogether`, `lastSeenEpoch`.
+- `diag` now also reports: `lcd`, `lcdAddr`, `mx16`, `mxMode`, `mxSwap`, `mxFlipX`, `mxFlipY`, `mxBitRev`, `audio`, `audioPlaying`, `audioFreq`, `audioMicPeak`, `audioPending`, `soundRawA1`, `knockBase`, `knockLast`, `distanceLastCm`, `journal`, `lifeSec`, `replayActive`, `consent`, `rhythmMem`, `favSide`, `napX`, `clockSynced`, `daysTogether`, `lastSeenEpoch`.
+- **Habits (a life of its own)**: `favSide` is derived from the journal (the touch side with the most `remember` entries: `left` / `heart` / `right`, else `none`) — it biases idle gaze toward that side and gives a slightly warmer mood/intimacy when petted there. `napX` is its own sleeping corner (3.5..7.5), picked once from the soul seed and persisted; in `ACT_SLEEP` it drifts to `napX` instead of the centre.
 - When the 16×16 matrix is present, `state` with `telemetry.frames=true` also carries `frame16` (64 hex chars, 16×16 bits row-major) and `frame` replies carry `fb16`. `host/depet_bridge.py --frames` decodes the 16×16 frame as ASCII automatically.
 
 ### EEPROM map (UNO R4 WiFi, 8 KB emulated)
@@ -206,6 +207,7 @@ These are the agreed shapes for the next stages; the host may already listen for
 | 184..187 | 4 | `firstMetEpoch` (u32, host clock) |
 | 188..191 | 4 | `lastSeenEpoch` (u32, host clock) |
 | 192..197 | 6 | 16×16 matrix mapping: `"MX"`, ver 1, `mode`, flags (swap/flipx/flipy/bitrev), checksum |
+| 198..199 | 2 | `napX`×10 (habitual nap corner 35..75), checksum (`0xA5 ^ v`) |
 
 ### Caps (v0.1.0)
 

@@ -363,6 +363,38 @@ void journalClear() {
   journalFlush();
 }
 
+static const int kNapSpotAddr = 198;
+int8_t favSide = 99;
+float napX = 5.5f;
+
+void habitsSetup() {
+  int cnt[3] = {0, 0, 0};
+  for (uint16_t i = 0; i < jCount && i < kJMax; i++) {
+    const JEntry &e = jCache[i];
+    if (e.kind != J_REMEMBER) continue;
+    if (e.side < 0) cnt[0]++;
+    else if (e.side == 0) cnt[1]++;
+    else cnt[2]++;
+  }
+  int best = 0;
+  for (int k = 1; k < 3; k++) {
+    if (cnt[k] > cnt[best]) best = k;
+  }
+  favSide = (cnt[best] == 0) ? 99 : (int8_t)(best - 1);
+
+  const uint8_t v = EEPROM.read(kNapSpotAddr);
+  if (EEPROM.read(kNapSpotAddr + 1) == (uint8_t)(0xA5 ^ v) && v >= 35 && v <= 75) {
+    napX = (float)v / 10.0f;
+  } else {
+    const uint8_t pick = (uint8_t)((pet.seed16() >> 4) % 3);
+    napX = (pick == 0) ? 3.5f : ((pick == 1) ? 5.5f : 7.5f);
+    const uint8_t v2 = (uint8_t)(napX * 10.0f + 0.5f);
+    EEPROM.update(kNapSpotAddr, v2);
+    EEPROM.update(kNapSpotAddr + 1, (uint8_t)(0xA5 ^ v2));
+  }
+  pet.setHabits(favSide, napX);
+}
+
 uint8_t journalKindForEvent(uint8_t outKind) {
   switch (outKind) {
     case OUT_REMEMBER: return J_REMEMBER;
@@ -1021,6 +1053,8 @@ void sendDiag(uint32_t now) {
   doc["replayActive"] = replayActive;
   doc["consent"] = socialConsent;
   doc["rhythmMem"] = rhMemCount;
+  doc["favSide"] = (favSide == 99) ? "none" : (favSide < 0 ? "left" : (favSide > 0 ? "right" : "heart"));
+  doc["napX"] = r2(napX);
   doc["clockSynced"] = clockSynced;
   doc["daysTogether"] = daysTogetherNow();
   doc["lastSeenEpoch"] = lastSeenEpoch;
@@ -1848,6 +1882,7 @@ void setup() {
   }
   journalSetup();
   rhythmLoad();
+  habitsSetup();
   clockSetup();
   {
     const uint8_t c = EEPROM.read(24);

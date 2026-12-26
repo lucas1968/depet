@@ -77,6 +77,8 @@ void Engine::begin(uint32_t seed, uint32_t nowMs) {
   // movement
   _x = 5.5f;
   _targetX = 5.5f;
+  _favSide = 99;
+  _napX = 5.5f;
   _moveSpeed = 0.0f;
   _moveDir = 0;
 
@@ -304,6 +306,10 @@ void Engine::pickIdleGaze() {
     _gazeTargetX = rndRange(-0.5f, 0.5f);
     _gazeTargetY = 0.6f;
   }
+  if (_favSide != 99 && rnd() < 0.25f) {
+    _gazeTargetX = (float)_favSide * 0.9f;
+    _gazeTargetY = (_favSide == 0) ? 0.5f : rndRange(-0.2f, 0.2f);
+  }
   uint32_t base = (uint32_t)rndRange(1100.0f, 3200.0f);
   if (_curiosity > 0.7f) base = (uint32_t)((float)base * 0.6f);
   _nextGazeAt = _now + base;
@@ -437,7 +443,7 @@ void Engine::enterAction(Action a) {
 
     case ACT_SLEEP:
       _actionEnd = kForever;
-      _targetX = 5.5f;
+      _targetX = clampf(_napX, 3.5f, 7.5f);
       _moveSpeed = 0.55f;
       _moveDir = (_targetX >= _x) ? 1 : -1;
       _sleeps++;
@@ -775,11 +781,13 @@ void Engine::updateTouch(uint32_t now, float dt) {
     }
     _pets++;
     _rememberSide = (src == 1) ? -1 : (src == 2 ? 1 : 0);
+    const bool fav = (_favSide != 99 && _rememberSide == _favSide);
     enterAction(ACT_HAPPY);
     _petting = true;
     _gazeTargetX = (src == 1) ? -0.55f : (src == 2 ? 0.55f : 0.0f);
     _gazeTargetY = 0.1f;
-    _mood = minf(0.98f, _mood + 0.05f);
+    _mood = minf(0.98f, _mood + (fav ? 0.07f : 0.05f));
+    if (fav) _intimacy = minf(1.0f, _intimacy + 0.003f);
     _curiosity = maxf(0.08f, _curiosity - 0.03f);
     _touchLoad = minf(1.0f, _touchLoad + 0.30f);
     return;
@@ -1113,6 +1121,11 @@ void Engine::cmdLook(uint32_t nowMs) {
   _pendingRemember = false;
   _afterHappyRemember = false;
   enterAction(ACT_LOOK);
+}
+
+void Engine::setHabits(int8_t favSide, float napX) {
+  _favSide = favSide;
+  _napX = clampf(napX, 3.5f, 7.5f);
 }
 
 void Engine::cmdMoodDelta(float delta) { _mood = clampf(_mood + delta, 0.03f, 0.98f); }
